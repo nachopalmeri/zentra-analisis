@@ -6,82 +6,84 @@
 <title>Análisis IT — Cómo vendemos más · Zentra</title>
 <style>
   :root{
-    --bg:#0e1117; --panel:#161b24; --panel2:#1d2430; --line:#2a3342;
-    --text:#e7ecf3; --muted:#93a0b4; --accent:#4ade80; --accent2:#8f88ff;
-    --brand:#6158ff; --warn:#ff7a33; --danger:#f87171; --purple:#c084fc; --radius:14px;
+    --bg:#f3f3f3; --panel:#ffffff; --panel2:#f6f4f1; --line:#e1e1df;
+    --text:#141413; --muted:#9a9590; --accent:#03a679; --accent2:#5f57f9;
+    --primary:#ff5f00; --cream:#fafbe9; --warn:#e67e22;
     --mono:ui-monospace,'Cascadia Code',Consolas,monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.65;padding:0 0 90px}
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-  header{padding:34px 0 40px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#10151f 0%,var(--bg) 100%)}
+  header{padding:34px 0 40px;border-bottom:1px solid var(--line);background:var(--panel)}
   .brandbar{display:flex;align-items:center;gap:14px;margin-bottom:28px}
   .logobadge{background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;display:inline-flex;align-items:center}
   .logobadge img{height:26px;display:block}
   .brandtag{font-size:.78rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
-  .kicker{color:var(--accent2);font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600}
-  h1{font-size:clamp(1.8rem,4vw,2.9rem);line-height:1.15;margin:12px 0 10px;font-weight:800}
-  .sub{color:var(--muted);max-width:780px;font-size:1.02rem}
+  .kicker{color:var(--primary);font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+  h1{font-size:clamp(1.8rem,4vw,2.9rem);line-height:1.15;margin:12px 0 10px;font-weight:800;letter-spacing:-.01em}
+  .sub{color:#5c5853;max-width:780px;font-size:1.02rem}
   .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 14px;font-size:.8rem}
-  .chip.ok{color:var(--accent);border-color:#274d34}
+  .chip{background:var(--cream);border:1px solid var(--line);color:#5c5853;border-radius:999px;padding:5px 14px;font-size:.8rem}
+  .chip.ok{color:var(--accent);border-color:#cde8da}
   section{padding:52px 0 8px}
   h2{font-size:1.5rem;font-weight:800;margin-bottom:6px}
   h2 .num{color:var(--accent2);font-family:var(--mono);margin-right:10px}
-  .lead{color:var(--muted);margin-bottom:26px;max-width:780px}
+  .lead{color:#5c5853;margin-bottom:26px;max-width:780px}
   .grid{display:grid;gap:16px}
   .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
   .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
   .card h3{font-size:1rem;margin-bottom:8px}
-  .card p,.card li{color:var(--muted);font-size:.92rem}
+  .card p,.card li{color:#5c5853;font-size:.92rem}
   .card ul{padding-left:18px}
-  a.link{color:var(--accent2);text-decoration:none}
+  a.link{color:var(--accent2);text-decoration:none;font-weight:600}
   a.link:hover{text-decoration:underline}
   .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}
   .kpi .b{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
   .kpi b{display:block;font-size:1.3rem}
   .kpi span{color:var(--muted);font-size:.78rem}
-  table{width:100%;border-collapse:collapse;font-size:.86rem;margin:14px 0}
-  th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em}
-  td{padding:8px 10px;border-bottom:1px solid #1c2330;color:var(--muted);vertical-align:top}
+  table{width:100%;border-collapse:collapse;font-size:.86rem;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th{text-align:left;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;background:var(--panel2)}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);color:#5c5853;vertical-align:top}
+  tr:last-child td{border-bottom:none}
   td b{color:var(--text)}
   .pill{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.72rem;font-weight:700}
-  .pill.hi{background:#1c1a3d;color:var(--accent2)}
-  .pill.md{background:#3d2413;color:var(--warn)}
-  .pill.lo{background:#123322;color:var(--accent)}
-  .pill.no{background:#241b26;color:var(--purple)}
-  .note{background:var(--panel2);border-left:3px solid var(--brand);border-radius:8px;padding:14px 18px;color:var(--muted);font-size:.9rem;margin:18px 0}
-  .note.warn{border-left-color:var(--warn)}
+  .pill.hi{background:#efeafe;color:var(--accent2)}
+  .pill.md{background:#faf0e4;color:var(--warn)}
+  .pill.lo{background:#e2f4ec;color:var(--accent)}
+  .pill.no{background:var(--panel2);color:var(--muted)}
+  .note{background:var(--panel2);border-left:3px solid var(--accent2);border-radius:8px;padding:14px 18px;color:#5c5853;font-size:.9rem;margin:18px 0}
+  .note.warn{border-left-color:var(--primary)}
   .note b{color:var(--text)}
-  .lever{display:grid;grid-template-columns:52px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:14px}
-  .lever .n{font-family:var(--mono);font-size:1.6rem;font-weight:800;color:var(--accent2);text-align:center;border-right:1px dashed var(--line);padding-right:14px}
+  .lever{display:grid;grid-template-columns:52px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:14px}
+  .lever .n{font-family:var(--mono);font-size:1.6rem;font-weight:800;color:var(--primary);text-align:center;border-right:1px dashed var(--line);padding-right:14px}
   .lever h3{font-size:1.02rem;margin-bottom:4px}
   .lever .meta{margin-top:2px;margin-bottom:8px}
-  .lever p,.lever li{color:var(--muted);font-size:.9rem}
+  .lever p,.lever li{color:#5c5853;font-size:.9rem}
   .lever ul{padding-left:18px}
   .phase{border-left:3px solid var(--line);padding:4px 0 4px 22px;margin-left:8px;position:relative}
   .phase::before{content:attr(data-n);position:absolute;left:-14px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;font-family:var(--mono)}
-  .phase.hnow{border-left-color:var(--brand)}
-  .phase.hnow::before{background:#1c1a3d;color:var(--accent2);border-color:var(--brand)}
-  .phase.hnext{border-left-color:#6d5a1c}
-  .phase.hnext::before{background:#2a2413;color:var(--warn);border-color:#6d5a1c}
+  .phase.hnow{border-left-color:var(--primary)}
+  .phase.hnow::before{background:#ffe8db;color:var(--primary);border-color:var(--primary)}
+  .phase.hnext{border-left-color:var(--warn)}
+  .phase.hnext::before{background:#faf0e4;color:var(--warn);border-color:var(--warn)}
   .phase h3{font-size:1.02rem;margin-bottom:4px}
   .phase .when{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
-  .phase ul{padding-left:18px;color:var(--muted);font-size:.92rem;margin-bottom:12px}
+  .phase ul{padding-left:18px;color:#5c5853;font-size:.92rem;margin-bottom:12px}
   .phase li{margin:4px 0}
   code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.8rem;color:var(--accent2)}
-  footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+  footer{margin-top:60px;padding:34px 24px;background:#141413;color:#b9b5b0;font-size:.82rem}
   footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  footer b{color:#f3f3f3}
   .yes{color:var(--accent);font-weight:700}
-  .no{color:var(--purple);font-weight:700}
-  .top1{color:var(--warn);font-weight:800}
+  .no{color:var(--muted);font-weight:600}
+  .top1{color:var(--primary);font-weight:800}
   details{margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
   summary{cursor:pointer;font-weight:700;font-size:.92rem;color:var(--text)}
-  summary ~ pre{white-space:pre-wrap;color:var(--muted);font-size:.78rem;margin-top:10px;max-height:420px;overflow:auto}
-  nav.topnav{position:sticky;top:0;z-index:20;background:rgba(14,17,23,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 0}
+  summary ~ pre{white-space:pre-wrap;color:#5c5853;font-size:.78rem;margin-top:10px;max-height:420px;overflow:auto}
+  nav.topnav{position:sticky;top:0;z-index:20;background:rgba(243,243,243,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 0}
   nav.topnav .wrap{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-  nav.topnav a{color:var(--muted);text-decoration:none;font-size:.8rem;padding:5px 11px;border-radius:8px;white-space:nowrap}
+  nav.topnav a{color:#5c5853;text-decoration:none;font-size:.8rem;padding:5px 11px;border-radius:8px;white-space:nowrap}
   nav.topnav a:hover{color:var(--text);background:var(--panel2)}
   nav.topnav a.brand{color:var(--accent2);font-weight:700;letter-spacing:.06em}
   section{scroll-margin-top:72px}
@@ -95,7 +97,7 @@
       <span class="logobadge"><img src="https://acdn-us.mitiendanube.com/stores/005/728/539/themes/common/logo-177958221-1742228719-5e5aca4ae570d959f06f940f706615e21742228719-320-0.webp" alt="Zentra"></span>
       <span class="brandtag">Análisis interno · para Leo</span>
     </div>
-    <div class="kicker">Zentra · Pisculichi Labs</div>
+    <div class="kicker">Zentra</div>
     <h1>Cómo vendemos más desde IT<br>SEO · GEO · AEO — el análisis completo</h1>
     <p class="sub">Un solo objetivo: que la tecnología haga que se venda más. Basado en la corrida real de <b>49 preguntas a 5 inteligencias artificiales</b> (27/11/2026), el autocomplete de Google y toda la investigación verificada. Sin suites pagas: todo lo que acá se propone cuesta tiempo, no licencias.</p>
     <div class="meta">
@@ -1070,7 +1072,7 @@ Correr en ChatGPT, Gemini y Perplexity, registrar marcas y URLs citadas, con fec
   <div>
     <b>Evidencia:</b> 49 corridas IA (27/11/2026, guardadas en <code>pipeline-geo/data/panel-ia/2026-11-27.md</code>) · autocomplete Google AR 27/11/2026 · radiografía anónima de INPRO (sitemap, feeds XML, 690 reseñas contadas, Ad Library ~78 anuncios activos, llms.txt, prensa) · investigación verificada 27/11/2026 · brief de Fiestas listo.
   </div>
-  <div>Pisculichi Labs · Nacho & Leo · 27 nov 2026</div>
+  <div>Zentra · Nacho & Leo · 27 nov 2026</div>
 </div></footer>
 
 </body>
