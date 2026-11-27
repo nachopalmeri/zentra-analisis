@@ -7,14 +7,18 @@
 <style>
   :root{
     --bg:#0e1117; --panel:#161b24; --panel2:#1d2430; --line:#2a3342;
-    --text:#e7ecf3; --muted:#93a0b4; --accent:#4ade80; --accent2:#38bdf8;
-    --warn:#fbbf24; --danger:#f87171; --purple:#c084fc; --radius:14px;
+    --text:#e7ecf3; --muted:#93a0b4; --accent:#4ade80; --accent2:#8f88ff;
+    --brand:#6158ff; --warn:#ff7a33; --danger:#f87171; --purple:#c084fc; --radius:14px;
     --mono:ui-monospace,'Cascadia Code',Consolas,monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.65;padding:0 0 90px}
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-  header{padding:64px 0 40px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#10151f 0%,var(--bg) 100%)}
+  header{padding:34px 0 40px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#10151f 0%,var(--bg) 100%)}
+  .brandbar{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+  .logobadge{background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;display:inline-flex;align-items:center}
+  .logobadge img{height:26px;display:block}
+  .brandtag{font-size:.78rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
   .kicker{color:var(--accent2);font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600}
   h1{font-size:clamp(1.8rem,4vw,2.9rem);line-height:1.15;margin:12px 0 10px;font-weight:800}
   .sub{color:var(--muted);max-width:780px;font-size:1.02rem}
@@ -43,11 +47,11 @@
   td{padding:8px 10px;border-bottom:1px solid #1c2330;color:var(--muted);vertical-align:top}
   td b{color:var(--text)}
   .pill{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.72rem;font-weight:700}
-  .pill.hi{background:#0e2a3d;color:var(--accent2)}
-  .pill.md{background:#2a2413;color:var(--warn)}
+  .pill.hi{background:#1c1a3d;color:var(--accent2)}
+  .pill.md{background:#3d2413;color:var(--warn)}
   .pill.lo{background:#123322;color:var(--accent)}
   .pill.no{background:#241b26;color:var(--purple)}
-  .note{background:var(--panel2);border-left:3px solid var(--accent2);border-radius:8px;padding:14px 18px;color:var(--muted);font-size:.9rem;margin:18px 0}
+  .note{background:var(--panel2);border-left:3px solid var(--brand);border-radius:8px;padding:14px 18px;color:var(--muted);font-size:.9rem;margin:18px 0}
   .note.warn{border-left-color:var(--warn)}
   .note b{color:var(--text)}
   .lever{display:grid;grid-template-columns:52px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:14px}
@@ -58,26 +62,33 @@
   .lever ul{padding-left:18px}
   .phase{border-left:3px solid var(--line);padding:4px 0 4px 22px;margin-left:8px;position:relative}
   .phase::before{content:attr(data-n);position:absolute;left:-14px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;font-family:var(--mono)}
-  .phase.hnow{border-left-color:#155e75}
-  .phase.hnow::before{background:#0e2a3d;color:var(--accent2);border-color:#155e75}
+  .phase.hnow{border-left-color:var(--brand)}
+  .phase.hnow::before{background:#1c1a3d;color:var(--accent2);border-color:var(--brand)}
   .phase.hnext{border-left-color:#6d5a1c}
   .phase.hnext::before{background:#2a2413;color:var(--warn);border-color:#6d5a1c}
   .phase h3{font-size:1.02rem;margin-bottom:4px}
   .phase .when{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
   .phase ul{padding-left:18px;color:var(--muted);font-size:.92rem;margin-bottom:12px}
   .phase li{margin:4px 0}
-  code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.8rem;color:var(--accent)}
+  code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.8rem;color:var(--accent2)}
   footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
   footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .yes{color:var(--accent);font-weight:700}
   .no{color:var(--purple);font-weight:700}
   .top1{color:var(--warn);font-weight:800}
+  details{margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+  summary{cursor:pointer;font-weight:700;font-size:.92rem;color:var(--text)}
+  summary ~ pre{white-space:pre-wrap;color:var(--muted);font-size:.78rem;margin-top:10px;max-height:420px;overflow:auto}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap">
+    <div class="brandbar">
+      <span class="logobadge"><img src="https://acdn-us.mitiendanube.com/stores/005/728/539/themes/common/logo-177958221-1742228719-5e5aca4ae570d959f06f940f706615e21742228719-320-0.webp" alt="Zentra"></span>
+      <span class="brandtag">Análisis interno · para Leo</span>
+    </div>
     <div class="kicker">Zentra · Pisculichi Labs</div>
     <h1>Cómo vendemos más desde IT<br>SEO · GEO · AEO — el análisis completo</h1>
     <p class="sub">Un solo objetivo: que la tecnología haga que se venda más. Basado en la corrida real de <b>49 preguntas a 5 inteligencias artificiales</b> (27/11/2026), el autocomplete de Google y toda la investigación verificada. Sin suites pagas: todo lo que acá se propone cuesta tiempo, no licencias.</p>
