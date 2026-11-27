@@ -79,6 +79,12 @@
   details{margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
   summary{cursor:pointer;font-weight:700;font-size:.92rem;color:var(--text)}
   summary ~ pre{white-space:pre-wrap;color:var(--muted);font-size:.78rem;margin-top:10px;max-height:420px;overflow:auto}
+  nav.topnav{position:sticky;top:0;z-index:20;background:rgba(14,17,23,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 0}
+  nav.topnav .wrap{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+  nav.topnav a{color:var(--muted);text-decoration:none;font-size:.8rem;padding:5px 11px;border-radius:8px;white-space:nowrap}
+  nav.topnav a:hover{color:var(--text);background:var(--panel2)}
+  nav.topnav a.brand{color:var(--accent2);font-weight:700;letter-spacing:.06em}
+  section{scroll-margin-top:72px}
 </style>
 </head>
 <body>
@@ -100,6 +106,20 @@
     </div>
   </div>
 </header>
+
+<nav class="topnav"><div class="wrap">
+  <a class="brand" href="#resumen">zentra</a>
+  <a href="#resumen">Resumen</a>
+  <a href="#foto">Foto IA</a>
+  <a href="#inpro">INPRO</a>
+  <a href="#temporada">Temporada</a>
+  <a href="#personas">Personas</a>
+  <a href="#keywords-full">Keywords</a>
+  <a href="#palancas">Palancas</a>
+  <a href="#mano">Qué falta</a>
+  <a href="#roadmap">Roadmap</a>
+  <a href="#docs">Docs</a>
+</div></nav>
 
 <section id="resumen"><div class="wrap">
   <h2><span class="num">00</span>Tres cosas que tenés que saber hoy</h2>
