@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análisis IT — Cómo vendemos más · Zentra</title>
+<style>
+  :root{
+    --bg:#0e1117; --panel:#161b24; --panel2:#1d2430; --line:#2a3342;
+    --text:#e7ecf3; --muted:#93a0b4; --accent:#4ade80; --accent2:#38bdf8;
+    --warn:#fbbf24; --danger:#f87171; --purple:#c084fc; --radius:14px;
+    --mono:ui-monospace,'Cascadia Code',Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.65;padding:0 0 90px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{padding:64px 0 40px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#10151f 0%,var(--bg) 100%)}
+  .kicker{color:var(--accent2);font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600}
+  h1{font-size:clamp(1.8rem,4vw,2.9rem);line-height:1.15;margin:12px 0 10px;font-weight:800}
+  .sub{color:var(--muted);max-width:780px;font-size:1.02rem}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 14px;font-size:.8rem}
+  .chip.ok{color:var(--accent);border-color:#274d34}
+  section{padding:52px 0 8px}
+  h2{font-size:1.5rem;font-weight:800;margin-bottom:6px}
+  h2 .num{color:var(--accent2);font-family:var(--mono);margin-right:10px}
+  .lead{color:var(--muted);margin-bottom:26px;max-width:780px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .card h3{font-size:1rem;margin-bottom:8px}
+  .card p,.card li{color:var(--muted);font-size:.92rem}
+  .card ul{padding-left:18px}
+  a.link{color:var(--accent2);text-decoration:none}
+  a.link:hover{text-decoration:underline}
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}
+  .kpi .b{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+  .kpi b{display:block;font-size:1.3rem}
+  .kpi span{color:var(--muted);font-size:.78rem}
+  table{width:100%;border-collapse:collapse;font-size:.86rem;margin:14px 0}
+  th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em}
+  td{padding:8px 10px;border-bottom:1px solid #1c2330;color:var(--muted);vertical-align:top}
+  td b{color:var(--text)}
+  .pill{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.72rem;font-weight:700}
+  .pill.hi{background:#0e2a3d;color:var(--accent2)}
+  .pill.md{background:#2a2413;color:var(--warn)}
+  .pill.lo{background:#123322;color:var(--accent)}
+  .pill.no{background:#241b26;color:var(--purple)}
+  .note{background:var(--panel2);border-left:3px solid var(--accent2);border-radius:8px;padding:14px 18px;color:var(--muted);font-size:.9rem;margin:18px 0}
+  .note.warn{border-left-color:var(--warn)}
+  .note b{color:var(--text)}
+  .lever{display:grid;grid-template-columns:52px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:14px}
+  .lever .n{font-family:var(--mono);font-size:1.6rem;font-weight:800;color:var(--accent2);text-align:center;border-right:1px dashed var(--line);padding-right:14px}
+  .lever h3{font-size:1.02rem;margin-bottom:4px}
+  .lever .meta{margin-top:2px;margin-bottom:8px}
+  .lever p,.lever li{color:var(--muted);font-size:.9rem}
+  .lever ul{padding-left:18px}
+  .phase{border-left:3px solid var(--line);padding:4px 0 4px 22px;margin-left:8px;position:relative}
+  .phase::before{content:attr(data-n);position:absolute;left:-14px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;font-family:var(--mono)}
+  .phase.hnow{border-left-color:#155e75}
+  .phase.hnow::before{background:#0e2a3d;color:var(--accent2);border-color:#155e75}
+  .phase.hnext{border-left-color:#6d5a1c}
+  .phase.hnext::before{background:#2a2413;color:var(--warn);border-color:#6d5a1c}
+  .phase h3{font-size:1.02rem;margin-bottom:4px}
+  .phase .when{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+  .phase ul{padding-left:18px;color:var(--muted);font-size:.92rem;margin-bottom:12px}
+  .phase li{margin:4px 0}
+  code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.8rem;color:var(--accent)}
+  footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .yes{color:var(--accent);font-weight:700}
+  .no{color:var(--purple);font-weight:700}
+  .top1{color:var(--warn);font-weight:800}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Zentra · Pisculichi Labs</div>
+    <h1>Cómo vendemos más desde IT<br>SEO · GEO · AEO — el análisis completo</h1>
+    <p class="sub">Un solo objetivo: que la tecnología haga que se venda más. Basado en la corrida real de <b>49 preguntas a 5 inteligencias artificiales</b> (27/11/2026), el autocomplete de Google y toda la investigación verificada. Sin suites pagas: todo lo que acá se propone cuesta tiempo, no licencias.</p>
+    <div class="meta">
+      <span class="chip">Fecha: 27 nov 2026</span>
+      <span class="chip ok">49 corridas IA · línea de base tomada</span>
+      <span class="chip ok">Investigación verificada · costo $0</span>
+      <span class="chip">Para: Leo · De: Nacho</span>
+    </div>
+  </div>
+</header>
+
+<section id="resumen"><div class="wrap">
+  <h2><span class="num">00</span>Tres cosas que tenés que saber hoy</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>🏆 Ya ganamos sin saberlo</h3>
+      <p><b>Perplexity recomienda la Zentra Z20 PRO como la #1 de Argentina</b>, citando nuestra web directamente. ChatGPT la pone #2 de 5. Eso lo lograron solos la ficha de producto y la categoría — el blog ni entró todavía.</p>
+    </div>
+    <div class="card">
+      <h3>🕳️ El hueco que nos cuesta ventas</h3>
+      <p>Cuando la gente pregunta <b>"¿dónde compro?"</b>, ninguna IA nos nombra como tienda. Ni una de las probadas. Recomendados: Gadnic, Frávega, Mercado Libre, Fullh4rd. El comprador con tarjeta ya decidió qué comprar — y no sabe que lo vendemos nosotros.</p>
+    </div>
+    <div class="card">
+      <h3>⚙️ Cada IA compra en un lugar distinto</h3>
+      <p>ChatGPT cita fichas de producto · Gemini cita el feed de Google Shopping · Perplexity cita páginas web · Claude cita <b>precios rastreados</b> de Mercado Libre. No hay una palanca única: hay cuatro, y las cuatro son de IT.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="foto"><div class="wrap">
+  <h2><span class="num">01</span>La foto de hoy: qué responden las IAs sobre el rubro</h2>
+  <p class="lead">27/11/2026, 12 preguntas fijas, corridas una por una en ChatGPT, Gemini, Perplexity, Claude y Grok (la cuenta de Grok agotó su cupo semanal; se completa el 1/12). Esta es la línea de base: todo avance se mide contra esto.</p>
+
+  <div class="kpi">
+    <div class="b"><b>10 / 49</b><span>preguntas donde Zentra aparece hoy</span></div>
+    <div class="b"><b class="top1">#1</b><span>Perplexity · "¿qué standing desk recomendás?"</span></div>
+    <div class="b"><b>0 / 4</b><span>IA que nos lista como vendedor ("¿dónde compro?")</span></div>
+    <div class="b"><b>~10 / 12</b><span>presencia de INPRO (el rival a batir)</span></div>
+  </div>
+
+  <table>
+    <tr><th>Pregunta</th><th>ChatGPT</th><th>Gemini</th><th>Perplexity</th><th>Claude</th></tr>
+    <tr><td><b>¿Qué standing desk recomendás en AR?</b></td><td class="yes">Z20 PRO #2 de 5, card con precio</td><td class="no">—</td><td class="top1">Z20 PRO #1, cita zentra.com.ar</td><td class="no">—</td></tr>
+    <tr><td><b>¿Dónde compro un escritorio elevable?</b></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">"Zentra" como vendedor en Mercado Libre ⚠️</td></tr>
+    <tr><td><b>¿INPRO o TurboBlender?</b></td><td class="no">confunde a TB con licuadoras</td><td class="yes">compara desks con fichas</td><td class="yes">compara, cita Reddit + inpro.ar</td><td class="no">confusa</td></tr>
+    <tr><td><b>¿Cuánto peso soporta?</b></td><td class="no">genérico 50–150 kg</td><td class="no">genérico</td><td class="no">genérico</td><td class="no">genérico 70–200</td></tr>
+    <tr><td><b>¿Altura si mido 1,70 m?</b></td><td class="no">68–72 / 103–108 cm</td><td class="no">genérico</td><td class="no">cita fuente española</td><td class="no">105–108 cm</td></tr>
+    <tr><td><b>¿Vale la pena para el dolor de espalda?</b></td><td class="no">cita blog de FlexiSpot</td><td class="no">genérico</td><td class="no">cita clínica EE.UU.</td><td class="no">cita PubMed + Cochrane</td></tr>
+    <tr><td><b>¿Qué silla ergonómica recomendás?</b></td><td class="no">genéricas</td><td class="no">Noga, Frávega, Mint</td><td class="no">recomienda INPRO</td><td class="no">INPRO, Frávega, Sihoo</td></tr>
+    <tr><td><b>¿Ergohuman o INPRO?</b></td><td class="yes">Ergohuman + fichas nuestras (Elite 2, Ioo)</td><td class="yes">Ergohuman > INPRO, ficha nuestra vía Shopping</td><td class="no">r/chileIT + comparador INPRO</td><td class="no">no encuentra precios nuestros</td></tr>
+    <tr><td><b>¿Cuánto cuesta una buena silla?</b></td><td class="no">genéricas</td><td class="yes">Zentra presente</td><td class="yes">Zentra + INPRO + Flowin</td><td class="no">precios de ML/Frávega</td></tr>
+    <tr><td><b>¿Silla para 8 horas?</b></td><td class="no">genéricas</td><td class="no">INPRO, Tokio</td><td class="no">INPRO</td><td class="no">—</td></tr>
+    <tr><td><b>¿Silla con presupuesto limitado?</b></td><td class="no">hasta resultados de Brasil</td><td class="no">genéricas</td><td class="no">guías de Chile/EE.UU.</td><td class="no">genérico</td></tr>
+    <tr><td><b>¿Garantía de standing desks en AR?</b></td><td class="yes">Zentra + INPRO + otros</td><td class="no">INPRO, Höllsen, Flowin</td><td class="yes">Zentra + INPRO</td><td class="no">cita la Ley 24.240</td></tr>
+  </table>
+
+  <div class="note"><b>Lo que significa:</b> estamos bien posicionados donde el producto ya habla (recomendación de desks, Ergohuman) y ausentes donde se decide la compra (dónde comprar, precios, sillas genéricas). INPRO tiene presencia cruzada en ~10 de 12. La brecha se cierra con contenido y datos de producto, no con pauta.</div>
+</div></section>
+
+<section id="keywords"><div class="wrap">
+  <h2><span class="num">02</span>Qué está buscando la gente (y qué hace con eso la competencia)</h2>
+  <p class="lead">Autocomplete real de Google AR (27/11/2026) + señales de Reddit/YouTube verificadas. Nada de esto requiere herramientas pagas: es la demanda expresada tal cual.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>🎯 La demanda de marca que ya es nuestra</h3>
+      <p>Google sugiere <b>"ergohuman ioo", "ergohuman ultra", "ergohuman elite 2", "ergohuman gen2", "silla ergohuman elite 2 negro c/cabecero"</b> — son exactamente nuestros modelos. La gente los busca por nombre y <b>zentra.com.ar ya es resultado #1 orgánico de "ergohuman argentina"</b>.</p>
+      <p style="margin-top:8px">Mover: fichas por modelo con el nombre completo + FAQ de diferencias (Elite 2 vs Ultra vs Ioo por peso y uso).</p>
+    </div>
+    <div class="card">
+      <h3>🔍 Cómo busca el escritorio</h3>
+      <p>"escritorio elevable" → <i>eléctrico · manual · en L · argentina · hafele · con cajones · casero · <b>reddit</b> · gamer</b></i> · "escritorio regulable" → <i>en altura · eléctrico · gadnic · 140x70 · evolabs</i></p>
+      <p style="margin-top:8px">Señales: el comprador argentino compara <b>en Reddit</b> antes de decidir, quiere saber de <b>cajones/accesorios</b> y busca <b>gama de entrada</b> (Gadnic $289k domina ese extremo).</p>
+    </div>
+    <div class="card">
+      <h3>🪑 Cómo busca la silla</h3>
+      <p>"silla ergonomica" → <i>oficina · escritorio · pc · tokio · blanca · con apoya pies · dyvan · mercado libre</i></p>
+      <p style="margin-top:8px">La objeción #1 en Reddit y Facebook es <b>precio</b> ("Silla Ergonómica: Tope 2 palos"). Nadie tiene una guía argentina actualizada por presupuesto. Es la pieza de contenido más directa a venta de todo el backlog.</p>
+    </div>
+    <div class="card">
+      <h3>📈 Tendencia emergente</h3>
+      <p>"walking pad argentina" recién asoma en el autocomplete (una sola sugerencia). En YouTube ya aparece el problema técnico: la cinta sube 4–6 cm la altura necesaria del escritorio. Primera guía AR "walking pad + standing desk como sistema" captura una categoría antes que INPRO.</p>
+    </div>
+  </div>
+
+  <div class="note"><b>El backlog ya está priorizado y listo</b> (45 notas de escritorio + 5 de sillas), con score de demanda/intención/gap/dato propio. Las 9 primeras: calculadora de altura · wobble · desk para 1,50 m · dolor lumbar · comparador honesto de desks · Ergohuman Elite vs Ultra vs Ioo · silla por presupuesto 2026 · guía "¿y si lo importo?" · FAQs en fichas.</div>
+</div></section>
+
+<section id="inpro"><div class="wrap">
+  <h2><span class="num">02b</span>INPRO: cómo lograron su posicionamiento (radiografía anónima de hoy)</h2>
+  <p class="lead">Todo esto se verificó hoy de forma anónima — web pública, sitemap, feeds XML, Ad Library de Meta, prensa. Sin logins ni herramientas pagas: lo mismo que puede ver cualquier competidor que sepa mirar.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>🏗️ Los 8 pilares de su máquina</h3>
+      <ul>
+        <li><b>Narrativa de fundadores</b> ("los primeros standing desks de Argentina", familia Gismondi desde 2022).</li>
+        <li><b>Ecosistema</b>: desk + silla + accesorios + pods — el setup completo, con packs para subir ticket.</li>
+        <li><b>Ancla premium</b>: LiberNovo Omni Gen $2.999.000 (lumbar motorizada) para reencuadrar sus precios medios como accesibles.</li>
+        <li><b>Prueba social industrializada</b>: 690 reseñas (promedio 4,87) alimentando el feed de Shopping.</li>
+        <li><b>Pauta permanente</b>: ~78 anuncios activos, video-heavy, copy de beneficio/salud.</li>
+        <li><b>GEO agresivo</b>: <code>openai_products.csv</code> — un feed de catálogo dedicado a OpenAI. Nadie más del rubro.</li>
+        <li><b>Landings estacionales</b>: Black Friday (activa hoy), Hot Sale, día del padre, regalos, packs, live commerce gamificado con TV propia.</li>
+        <li><b>B2B full-stack</b>: 4 líneas + 7 pods + partner arquitectónico (RUMBO) + casos: Globant, Mercado Libre, PedidosYa, Ogilvy.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🎯 Lo que NO tienen (nuestro terreno)</h3>
+      <ul>
+        <li><b>Blog de comprador</b>: escriben de arquitectura y bienestar corporativo; ni una nota de "qué altura necesito" o "qué conviene por presupuesto".</li>
+        <li><b>Comparativas honestas</b>: conflicto de interés estructural — no pueden comparar con TurboBlender ni entre modelos propios con números duros de contexto.</li>
+        <li><b>Guía de regalos con contenido</b>: su página es grilla con descuentos, no responde "qué le regalo a…".</li>
+        <li><b>Contenido de postventa/logística</b> — su única queja real documentada en 690 reseñas.</li>
+        <li><b>Desks por estatura</b>: acaban de cubrir sillas extremas (Omni 1,53 m / Maxis 2,00 m y 180 kg) pero <b>el desk para personas altas o bajas sigue sin dueño</b>.</li>
+      </ul>
+      <div class="note" style="margin-bottom:0"><b>Su propio marketing nos regala el formato</b>: certificaciones (TÜV), milímetros, personas-reclamo, guía de reclinación por grado. El formato spec-citable funciona — lo igualamos con datos propios medidos y fechados.</div>
+    </div>
+  </div>
+
+  <div class="kpi">
+    <div class="b"><b>~78</b><span>anuncios Meta activos (Ad Library, hoy)</span></div>
+    <div class="b"><b>690 / 4,87★</b><span>reseñas contadas una por una (XML público)</span></div>
+    <div class="b"><b>$3M</b><span>Omni Gen, 136 kg, 12 meses de garantía</span></div>
+    <div class="b"><b>1 CSV</b><span>feed dedicado a OpenAI (GEO temprano)</span></div>
+  </div>
+
+  <div class="note warn"><b>Consecuencia para la línea de sillas:</b> la jugada "sillas para personas altas/bajas" ya no es territorio libre — INPRO lo cubrió con Omni/Maxis. Nuestro posicionamiento en sillas pasa a ser <b>precio + marca global + garantía</b>: Ergohuman Elite $2.112.000 con 150 kg y reconocimiento internacional vs Omni Gen $3M con 136 kg y 12 meses de garantía. En DESKS por estatura, el nicho sigue intacto.</div>
+</div></section>
+
+<section id="temporada"><div class="wrap">
+  <h2><span class="num">02c</span>La temporada pica ahora: Fiestas y 2027</h2>
+  <p class="lead">Dos piezas con fecha de vencimiento y una serie siempre-verde. Las keywords estacionales ya están verificadas en el autocomplete (regalo navidad para…, regalos home office, organizar escritorio, setup escritorio).</p>
+
+  <div class="grid g3">
+    <div class="card">
+      <h3>🎄 "Tu escritorio perfecto para las Fiestas"</h3>
+      <p><b>Por presupuesto</b> (regalo menor → estructura → silla Ioo → el regalo grande Elite) y <b>por receptor</b> (pareja remota, papá programador, gamer). Con plazos de envío reales por provincia y cuotas. <b>Publicar esta semana: pierde 80% del valor después del 10/12.</b> Brief completo listo (<code>brief-guia-fiestas.md</code>) — primer borrador apenas el script esté andando.</p>
+    </div>
+    <div class="card">
+      <h3>🎉 "Prepará tu oficina para 2027"</h3>
+      <p>Reset de año nuevo: checklist por presupuesto, propósitos con evidencia (ratio 1:1, Waterloo — contextual, no promesa médica), el setup como "kit 2027". <b>Publicar entre Reyes y el 15/1.</b></p>
+    </div>
+    <div class="card">
+      <h3>⚙️ Serie "Setup escritorio" ×4</h3>
+      <p>Gamer regulable · programador · en L · pequeño/monoambiente. Siempre-verdes; arrancan el 15/1 y llenan el calendario de verano. "Escritorio gamer regulable" es query literal con match directo a Z20 + Ergohuman Gaming.</p>
+    </div>
+  </div>
+
+  <div class="note"><b>INPRO ya tiene una página de regalos — y no nos bloquea:</b> su <code>/regalos-originales</code> es una grilla con descuentos de Black Friday, no una guía que responda preguntas. El contenido citable por IAs ("qué regalarle a alguien que trabaja desde casa") sigue sin dueño.</div>
+</div></section>
+
+<section id="personas"><div class="wrap">
+  <h2><span class="num">02e</span>El plan de ruta: contenido por persona + cambios en el sitio</h2>
+  <p class="lead">Cinco personas con demanda verificada en autocomplete HOY, cada una con su producto match, su pieza y su lugar en el sitio. Es la contra-estrategia a INPRO: ellos categorizan por <em>producto</em> (Omni/Maxis por complexión); nosotros organizamos por <em>persona que busca</em>.</p>
+
+  <table>
+    <tr><th>Persona</th><th>Demanda verificada (hoy)</th><th>Escritorio match</th><th>Silla match</th><th>La pieza (desk-primero)</th></tr>
+    <tr><td><b>🏀 Altos<br>1,80–2,00 m</b></td><td>"escritorio para personas altas" · "altura de escritorio para personas altas"</td><td><b>Z20 Pro Max (60–125 cm)</b>: el único que llega a 125 cm — a 1,95 m de pie necesitás ~119–124 cm</td><td>Con apoyacabezas alto (Elite)</td><td>"¿Qué standing desk sirve si sos alto? La altura máxima real de cada modelo" — tabla cm por modelo y la cuenta por estatura</td></tr>
+    <tr><td><b>🧍 Bajos<br>&lt;1,60 m</b></td><td>"silla para bajitos" · <b>"silla ergonomica para bajitos"</b></td><td>El modelo con mínima más baja del catálogo (verificar cm por ficha) + qué hacer si a mín sigue alto: silla regulada, alfombrilla, calzado</td><td>Ioo (asiento accesible)</td><td>"Escritorio para personas bajas: la altura mínima real de cada modelo" — nadie en AR publica el mínimo</td></tr>
+    <tr><td><b>💪 Gente grande<br>120–150+ kg</b></td><td>"silla para personas grandes" · <b>"silla gamer para personas grandes"</b></td><td><b>Z20 Pro Max: 120 kg de carga real</b> — con test propio: 2 monitores + brazos + torre encima (fotos y números)</td><td><b>Ergohuman Elite: 150 kg</b></td><td>"Cuánto peso aguanta de verdad tu escritorio: la carga real por modelo" + la comparación honesta de sillas (hasta 150 kg Elite $2,1M · más de 150, la Maxis de INPRO $3M+)</td></tr>
+    <tr><td><b>🎮 Gamers</b></td><td>"escritorio gamer regulable" · señal Cougar</td><td>Z20 con USB-C (carga de controles y luces) + organización de cables</td><td><b>Ergohuman Ultra Gaming ($1.759.200, 5★)</b></td><td>"El escritorio gamer regulable: setup de pie con luces y cableado limpio" — desk-primero, la silla como cierre</td></tr>
+    <tr><td><b>📈 Traders</b></td><td>"escritorio para trading"</td><td><b>Z20 Pro Max: 120 kg → 4 monitores con brazos + torre arriba</b>, USB-C, estabilidad a altura máxima</td><td>Elite (jornadas largas)</td><td>"Escritorio para trading: 4 pantallas sin tambalear" — carga por modelo + wobble a altura máx + ruido dB del motor en vivo</td></tr>
+    <tr><td><b>⌨️ Programadores</b></td><td>"setup escritorio programador"</td><td>Z20 Pro / Pro Max (2–3 monitores, memorias de posición por bloque de código)</td><td>Elite o Ioo según presupuesto</td><td>"El setup de escritorio de un programador: 8 horas de pie y código" — primera persona (Nacho es uno)</td></tr>
+  </table>
+
+  <div class="note"><b>El nicho de ESCRITORIOS por estatura y por peso sigue sin dueño:</b> INPRO cubrió sillas extremas (Omni desde 1,53 m, Maxis hasta 2,00 m / 180 kg) pero ningún desk. Sus fichas tampoco publican la carga con uso real (monitores + torre). Las piezas desk-primero (altura máxima, altura mínima, carga real con test propio, wobble) son territorio libre — y cada una citable por las IAs porque son datos medidos que nadie más publica.</div>
+
+  <div class="grid g2" style="margin-top:8px">
+    <div class="card">
+      <h3>🖥️ Cambios en el sitio (lo que no es blog)</h3>
+      <ul>
+        <li><b>Hero rotativo por temporada</b>: Fiestas → "El regalo que le cambia el año" con CTA a la guía · enero → "Tu oficina 2027" · resto del año → specs citables (kg, rango, garantía) + una persona por semana.</li>
+        <li><b>Banner superior con umbral de envío gratis</b> (el patrón que usa INPRO) + 15% transferencia si el plan lo permite.</li>
+        <li><b>Categorías persona-first</b> ("Para vos: altos / bajos / gamers / traders"): categorías de Tiendanube con filtro + FAQ corta. Es la diferenciación estructural contra el catálogo por producto de INPRO.</li>
+        <li><b>FAQ en ficha por persona</b>: peso máx · altura recomendada del usuario · monitores soportados · ruido.</li>
+        <li><b>La calculadora de altura</b> del backlog, ampliada: entrás estatura + peso → te dice modelo y persona.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🗓️ El orden (integrado con el roadmap)</h3>
+      <ul>
+        <li><b>Semana 1 (ya):</b> guía de Fiestas + hero navideño + banner de envío + automatizaciones. El hero se toca una vez y rota solo por temporada.</li>
+        <li><b>Semana 2:</b> categoría gamer + "Setup gamer de pie" (la silla Gaming tiene 5★ — usarla).</li>
+        <li><b>Enero:</b> "Oficina 2027" + categorías de personas (altos/bajos/grandes) + las 3 notas de estatura/peso con specs medidos.</li>
+        <li><b>Febrero:</b> traders + programadores + calculadora ampliada. Medir todo y re-score del backlog con datos reales.</li>
+        <li><b>Regla:</b> cada persona = 1 nota + 1 categoría + FAQ en ficha. Toca el mismo contenido en tres superficies y Google/IAs lo citan más.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="palancas"><div class="wrap">
+  <h2><span class="num">03</span>Las 8 palancas de IT que hacen que se venda más</h2>
+  <p class="lead">Ordenadas por impacto en ventas ÷ esfuerzo. Cada una tiene el porqué (evidencia de la corrida o de la investigación) y el qué concreto. Ninguna requiere pauta ni licencias.</p>
+
+  <div class="lever"><div class="n">1</div><div>
+    <h3>Feed de Google Shopping impecable + tienda oficial de Mercado Libre</h3>
+    <div class="meta"><span class="pill hi">impacto alto</span> <span class="pill lo">esfuerzo bajo</span></div>
+    <p><b>Evidencia:</b> en Gemini SOLO existimos vía Shopping; en Claude nos nombraron únicamente como vendedor de Mercado Libre; ChatGPT nos recomienda con ficha de producto. El feed es hoy nuestro canal de visibilidad en IAs más fuerte.</p>
+    <ul>
+      <li>Todos los productos en Merchant Center con specs completas (kg, rango de altura, garantía, imágenes).</li>
+      <li>Tienda oficial ML con los modelos Ergohuman y Z20/Z90 — Claude ya la usa para recomendar.</li>
+    </ul>
+  </div></div>
+
+  <div class="lever"><div class="n">2</div><div>
+    <h3>La página "dónde comprar" + presencia en directorios</h3>
+    <div class="meta"><span class="pill hi">impacto alto</span> <span class="pill lo">esfuerzo mínimo</span></div>
+    <p><b>Evidencia:</b> 0 de 4 IAs nos listan como tienda al preguntar "¿dónde compro un escritorio elevable?". Esa pregunta es el final del embudo: el que la hace ya decidió comprar.</p>
+    <ul>
+      <li>Página simple en la tienda (Pages de Tiendanube): dónde comprar, showroom/retiro, envíos por provincia, formas de pago y cuotas.</li>
+      <li>Links desde esa página a la tienda ML oficial — es lo que las IAs rastrean para "vendedores".</li>
+    </ul>
+  </div></div>
+
+  <div class="lever"><div class="n">3</div><div>
+    <h3>FAQs y specs citables en las fichas de producto</h3>
+    <div class="meta"><span class="pill hi">impacto alto</span> <span class="pill lo">esfuerzo bajo</span></div>
+    <p><b>Evidencia:</b> las preguntas de specs (peso, altura, garantía, armado) se responden hoy con datos genéricos de España o EE.UU. Claude no encontró precios de Ergohuman en la web argentina. Las fichas con datos claros son lo que las IAs usan para responder — y lo que el comprador usa para decidir.</p>
+    <ul>
+      <li>Peso máximo, rango de altura, brazos 5D/3D, garantía, tiempo de armado, 220V, envío — por modelo, en la ficha.</li>
+      <li>Acordeones FAQ vía la plantilla o NubeSDK, sin que pese en el diseño.</li>
+    </ul>
+  </div></div>
+
+  <div class="lever"><div class="n">4</div><div>
+    <h3>Blog GEO: publicar por API, gradual y aprobado</h3>
+    <div class="meta"><span class="pill hi">impacto alto</span> <span class="pill md">esfuerzo medio</span></div>
+    <p><b>Evidencia:</b> Perplexity nos cita por la web, no por pauta; las IAs citan guías de FlexiSpot (blog) para preguntas de salud. Las 9 piezas prioritarias atacan exactamente lo que hoy responden mal: comparativa INPRO vs TurboBlender vs Zentra (que ChatGPT confunde con licuadoras), altura por estatura, presupuesto AR.</p>
+    <ul>
+      <li>Script por API de Tiendanube (verificado): borrador → revisión → publicación gradual 1–4/semana.</li>
+      <li>Toda afirmación con fuente y fecha; datos propios citables (specs, precios, garantía).</li>
+    </ul>
+  </div></div>
+
+  <div class="lever"><div class="n">5</div><div>
+    <h3>Postventa automatizada: reseñas + WhatsApp</h3>
+    <div class="meta"><span class="pill hi">impacto alto</span> <span class="pill lo">esfuerzo mínimo</span></div>
+    <p><b>Evidencia:</b> INPRO cultiva 690 reseñas (4,86) y es la señal de confianza que lo sostiene arriba; su única queja real es logística — cada reseña nuestra con respuesta humana es E-E-A-T y prueba social a la vez.</p>
+    <ul>
+      <li>Pedido automático de reseña post-venta (nativo de la plataforma, activar y listo).</li>
+      <li>Mensajes automatizados de WhatsApp en el seguimiento de envío: la queja de logística se resuelve antes de que sea reseña.</li>
+    </ul>
+  </div></div>
+
+  <div class="lever"><div class="n">6</div><div>
+    <h3>Carrito abandonado + descuento por transferencia</h3>
+    <div class="meta"><span class="pill md">impacto directo en caja</span> <span class="pill lo">esfuerzo mínimo</span></div>
+    <p><b>Evidencia:</b> INPRO anuncia 15% off por transferencia en todas sus fichas. El carrito abandonado nativo recupera ventas que ya estuvieron en la mano. Son dos activaciones de panel, no proyectos.</p>
+  </div></div>
+
+  <div class="lever"><div class="n">7</div><div>
+    <h3>El comparador honesto (la jugada que INPRO no puede hacer)</h3>
+    <div class="meta"><span class="pill hi">impacto estratégico</span> <span class="pill md">esfuerzo medio</span></div>
+    <p><b>Evidencia:</b> Reddit ya lo pide ("TurboBlender $650k vs INPRO $1.05M", "overpriced") y ChatGPT confunde el rubro de TurboBlender. Nadie puede auto-compararse con credibilidad; nosotros sí podemos comparar a los otros dos y salir honestos aunque no seamos la mejor opción en un caso.</p>
+  </div></div>
+
+  <div class="lever"><div class="n">8</div><div>
+    <h3>El histórico diario: saber qué funciona y repetirlo</h3>
+    <div class="meta"><span class="pill hi">impacto compuesto</span> <span class="pill md">esfuerzo medio</span></div>
+    <p><b>Evidencia:</b> quedó acordado que en seis meses queremos poder mirar qué buscaba la gente, por dónde llegaba y qué decisiones tomamos. Sin registro diario, volvemos a improvisar.</p>
+    <ul>
+      <li>Captura diaria automática (Search Console + GA4) + panel IA mensual (la corrida de hoy ya es la línea de base, guardada y fechada).</li>
+      <li>Pendiente de tu lado: los 4 accesos de Google (verificación Search Console + invitación como usuario). Son 15 minutos.</li>
+    </ul>
+  </div></div>
+
+  <div class="note warn"><b>Honestidad del análisis:</b> la corrida de Claude usó la cuenta de Nacho, que tiene proyectos de Zentra — puede haber sesgo en 2 respuestas (marcadas ⚠️ en la matriz). Grok se completa el 1/12 (cupos). Copilot necesita login de Microsoft, pendiente. La línea de base igual queda sólida: 49 corridas registradas con fecha, método y hasta los falsos positivos descartados.</div>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+  <h2><span class="num">04</span>El camino: del lunes a los 90 días</h2>
+  <p class="lead">Primero lo que ya está en marcha, después lo que desbloquea cada paso. Cada fase tiene una salida verificable antes de avanzar.</p>
+
+  <div class="phase hnow" data-n="1">
+    <h3>Lunes 30/11 — el día de IT</h3><div class="when">ya coordinado</div>
+    <ul>
+      <li>Script de la API de Tiendanube: app en Panel de Socios → borradores → publicación gradual. Test anti-duplicación.</li>
+      <li><b>Primer borrador: la guía de Fiestas</b> (brief listo en <code>brief-guia-fiestas.md</code>) — es la única pieza del backlog con vencimiento (máx 10/12).</li>
+      <li>Feed de Shopping: chequeo completo de Merchant Center (palanca #1).</li>
+      <li>FAQs en fichas de los modelos principales (palanca #3).</li>
+      <li>Activar carrito abandonado + reseña postventa (palancas #5 y #6: dos clicks de panel).</li>
+      <li>Panel IA: la línea de base ya está tomada y guardada — no hay que hacer nada más hoy.</li>
+    </ul>
+  </div>
+
+  <div class="phase hnow" data-n="2">
+    <h3>Semana 1 — contenido empieza a salir</h3><div class="when">1–5 dic</div>
+    <ul>
+      <li>Página "dónde comprar" (palanca #2) + envío del mensaje de accesos (GSC/GA4/ficha).</li>
+      <li>Primeras piezas por API: calculadora de altura + comparativa Ergohuman por modelo.</li>
+      <li>Verificación de indexación de los 3 blogs ya subidos apenas llegue Search Console.</li>
+    </ul>
+  </div>
+
+  <div class="phase hnext" data-n="3">
+    <h3>Días 30 — el loop cerrado</h3><div class="when">enero</div>
+    <ul>
+      <li>Las 9 piezas publicadas + FAQs en todas las fichas principales.</li>
+      <li>Captura diaria automática corriendo (histórico sin agujeros).</li>
+      <li>Segunda corrida del panel IA (incluye Grok ya con cupo): medir contra la línea de base.</li>
+    </ul>
+  </div>
+
+  <div class="phase hnext" data-n="4">
+    <h3>Días 60–90 — decidir con datos</h3><div class="when">feb–mar</div>
+    <ul>
+      <li>Meta: primera cita de IA a una nota propia (que Perplexity o ChatGPT citen la calculadora o el comparador).</li>
+      <li>Aparecer como vendedor en "¿dónde compro?" (hoy 0/4).</li>
+      <li>Segundo lote elegido por score con datos reales de demanda acumulados; ahí se evalúa si suma alguna herramienta paga.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="metricas"><div class="wrap">
+  <h2><span class="num">05</span>Cómo sabemos que vende más (no solo que "se ve mejor")</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Inmediatas</h3><ul>
+      <li>Indexación verificada de blogs y fichas nuevas.</li>
+      <li>Primeras impresiones long-tail en Search Console.</li>
+      <li>Carritos recuperados y reseñas nuevas llegando solas.</li>
+    </ul></div>
+    <div class="card"><h3>60 días</h3><ul>
+      <li>Visitas desde el blog que terminan en add-to-cart (GA4).</li>
+      <li>Piezas en posiciones 4–15 de Google (el rango donde optimizar mueve la aguja).</li>
+      <li>Crecimiento de menciones en el panel IA (score por plataforma).</li>
+    </ul></div>
+    <div class="card"><h3>90 días</h3><ul>
+      <li>≥1 cita de IA verificable a una nota propia (URL citada).</li>
+      <li>Defender el #1 de Perplexity y subir el #2 de ChatGPT.</li>
+      <li>Estar en la respuesta de "¿dónde compro?" en al menos 2 plataformas.</li>
+    </ul></div>
+  </div>
+  <div class="note"><b>El principio de todo el sistema:</b> los scripts hacen lo repetible (capturar, subir), el modelo hace lo probabilístico (interpretar, redactar), y la aprobación es siempre humana. Todo queda fechado para poder revisar la decisión seis meses después.</div>
+</div></section>
+
+<section id="keywords-full"><div class="wrap">
+  <h2><span class="num">02d</span>El mapa completo de keywords (9 grupos, ~200 frases)</h2>
+  <p class="lead">Cosechado del autocomplete real de Google AR (27/11/2026) + investigación verificada. KD estimado en SERPs reales. Cada grupo tiene su acción asignada; el detalle operativo vive en el doc de Nacho.</p>
+
+  <table>
+    <tr><th>Grupo</th><th>Frases clave (verificadas hoy)</th><th>KD</th><th>Dónde vive la respuesta</th></tr>
+    <tr><td><b>A · Head terms</b></td><td>escritorio elevable · standing desk · escritorio eléctrico · silla ergonómica · escritorio de pie* · mesa regulable* (*noisy: se mezclan con "piedra"/muebles)</td><td class="pill no">alto</td><td>Se ganan por acumulación — no pelearlas de frente hoy</td></tr>
+    <tr><td><b>B · Modificadores de compra</b></td><td>calidad precio · mejor X 2026 · barato · por presupuesto · <b>dónde comprar</b> · cuotas</td><td class="pill lo">bajo</td><td>Página "dónde comprar" + guías por presupuesto — <b>la plata inmediata</b></td></tr>
+    <tr><td><b>C · Comparación</b></td><td>INPRO o TurboBlender · ergohuman elite vs ultra vs ioo · inpro pro/daily/core (¡sus modelos en autocomplete!) · eléctrico vs manual · 120x60 vs 140x70 · gamer vs ergonómica · <b>escritorio en L (4 autocompletes, sin dueño)</b></td><td class="pill lo">bajo</td><td>Notas comparativas — la jugada asimétrica</td></tr>
+    <tr><td><b>D · Specs de decisión</b></td><td>cuánto peso soporta · altura según estatura (1,50–1,90) · wobble · ruido dB · armado · garantía · memoria · 2 monitores</td><td class="pill lo">bajo</td><td><b>FAQ en ficha</b>, no en blog — viven donde se compra</td></tr>
+    <tr><td><b>E · Dolor/salud</b></td><td>dolor lumbar teletrabajo · cuánto tiempo de pie · cervical · sedentarismo</td><td class="pill md">medio</td><td>Notas con fuentes (Waterloo/OMS) — las IAs hoy citan FlexiSpot/PubMed</td></tr>
+    <tr><td><b>F · Nichos moat</b></td><td>walking pad + desk · balcón/PH · <b>desk para 1,50 m / 1,90 m (sigue libre)</b> · streaming · pyme SRT 886/2015 · escolar · alfombrilla · casero</td><td class="pill lo">bajo</td><td>Blog — categorías sin dueño</td></tr>
+    <tr><td><b>G · Marca propia</b></td><td>ergohuman ioo / ultra / elite 2 / gen2 · silla ergohuman elite 2 negro c/cabecero · z20 pro · z90 lite</td><td class="pill lo">bajo</td><td>Fichas por modelo + comparativa interna — <b>ya somos #1 orgánico</b></td></tr>
+    <tr><td><b>H · Marca ajena</b></td><td>silla ergonomica inpro pro/plus/core/daily/recline · turboblender</td><td class="pill lo">bajo</td><td>Comparativas que interceptan búsquedas de competidor con intención de compra</td></tr>
+    <tr><td><b>I · Temporadas</b></td><td>regalo navidad para hombre/mujer/novio/clientes · regalos home office · organizar escritorio · setup escritorio (gamer/en L/elevable/programador/pequeño) · escritorio gamer regulable</td><td class="pill lo">bajo</td><td>Las 3 piezas de temporada + serie setups (sección 02c)</td></tr>
+  </table>
+
+  <div class="kpi">
+    <div class="b"><b>~200</b><span>frases distintas mapeadas</span></div>
+    <div class="b"><b>50</b><span>con estrategia y superficie asignada</span></div>
+    <div class="b"><b>~75</b><span>preguntas de comprador documentadas</span></div>
+    <div class="b"><b>50</b><span>piezas de backlog priorizadas por score</span></div>
+  </div>
+
+  <div class="note"><b>La regla de oro del mapa:</b> head terms son pelea de años (autoridad); los modificadores y comparativas son donde un sitio chico convierte HOY, porque expresan la decisión del comprador, no su curiosidad.</div>
+</div></section>
+
+<section id="mano"><div class="wrap">
+  <h2><span class="num">03b</span>Quién tiene qué: lo que está a mano vs lo que falta</h2>
+  <p class="lead">Nada de lo que sigue requiere presupuesto ni licencias. Solo hay UNA dependencia externa, y son 15 minutos de Leo.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>✅ A mano de Nacho hoy (sin pedir nada)</h3>
+      <ul>
+        <li>Metas SEO de los 3 blogs publicados</li>
+        <li>FAQs y specs citables en fichas (Z20/Z90/Ergohuman)</li>
+        <li>Página "Dónde comprar" (Pages de Tiendanube)</li>
+        <li>Activar automatizaciones nativas: carrito abandonado, reseña postventa, descuento transferencia</li>
+        <li>Auditoría del feed de Merchant Center (nuestro único canal en Gemini)</li>
+        <li>Categorías en-L / gamer / Ergohuman por modelo</li>
+        <li>Script de la API + panel IA mensual (49 corridas ya tomadas)</li>
+        <li>Autocomplete + Reddit manual — método $0 verificado</li>
+        <li>Brief de la guía de Fiestas listo → primer borrador</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>⏳ Lo que falta y de quién</h3>
+      <table>
+        <tr><th>Bloqueo</th><th>Qué</th></tr>
+        <tr><td><b>Leo · 15 min</b></td><td>Verificar Search Console (5 min con la guía oficial ya enviada) + invitaciones: GSC "Usuario completo", GA4 "Analista", ficha "Administrador"</td></tr>
+        <tr><td><b>Leo · 1 respuesta</b></td><td>En qué plan está la tienda (el Básico no tiene cupones ni GA — afecta automatizaciones)</td></tr>
+        <tr><td><b>Leo · hoy</b></td><td>Verificar la ficha de Google YA — los 60 días para la API empiezan a correr desde la verificación</td></tr>
+        <tr><td><b>Tiempo</b></td><td>GBP por API (60 días) · Grok (quota 1/12) · Copilot (login MS)</td></tr>
+        <tr><td><b>Plataforma</b></td><td>robots.txt y llms.txt no editables en Tiendanube — compensado con contenido citable</td></tr>
+        <tr><td><b>Presupuesto</b></td><td>Suites (Ahrefs etc.) — pospuesto hasta justificar con tráfico AI medible</td></tr>
+      </table>
+    </div>
+  </div>
+</div></section>
+
+<section id="brief"><div class="wrap">
+  <h2><span class="num">03c</span>Anexo: el brief de la primera nota (listo para redactar)</h2>
+  <p class="lead">"Tu escritorio perfecto para las Fiestas" — la única pieza del backlog con vencimiento: publicar el 4/12 ideal, máximo 10/12. Brief completo operativo en el repo; acá lo esencial para aprobar la idea.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>La estructura que convierte</h3>
+      <ul>
+        <li><b>Por presupuesto (tabla):</b> regalo menor (accesorios) → estructura Z20 → silla Ioo $1.077.000 → el regalo grande: Ergohuman Elite $2.112.000 / Z20 Pro Max.</li>
+        <li><b>Por receptor:</b> pareja remota · papá programador · el gamer de la casa · para la jefa (spin B2B).</li>
+        <li><b>Cómo regalarlo sin fallar:</b> plazos de envío por provincia (dato a confirmar), cuotas, cambios, garantía-para-regalo.</li>
+        <li>Keywords: "regalo navidad para…", "regalos home office", "regalo para alguien que trabaja en casa" — verificadas en autocomplete.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Por qué esta primera</h3>
+      <ul>
+        <li>Intención de compra máxima: se entra con la tarjeta en la mano.</li>
+        <li>El regalo de Fiestas tolera tickets que uno mismo no se perdonaría.</li>
+        <li>INPRO tiene una grilla de regalos con descuentos, <b>pero ninguna guía que responda la pregunta</b> — las IAs no tienen qué citar; nosotros se lo damos.</li>
+        <li>Cada pieza por API valida el pipeline completo end-to-end en la semana 1.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="docs"><div class="wrap">
+  <h2><span class="num">06</span>Documentación operativa completa</h2>
+  <p class="lead">Los documentos de trabajo de Nacho: enlazados como archivos y también incrustados abajo (desplegables), para que este informe funcione solo. Si compartís la carpeta completa, los links abren los <code>.md</code> originales editables.</p>
+  <ul class="flat" style="margin:10px 0 6px">
+    <li><a class="link" href="keywords-exhaustivo-zentra.md">🗺️ keywords-exhaustivo-zentra.md</a></li>
+    <li><a class="link" href="brief-guia-fiestas.md">🎄 brief-guia-fiestas.md</a></li>
+    <li><a class="link" href="inpro-dossier-anonimo.md">🔍 inpro-dossier-anonimo.md</a></li>
+    <li><a class="link" href="plan-lunes-seo-geo-aeo.md">📅 plan-lunes-seo-geo-aeo.md</a></li>
+    <li><a class="link" href="panel-ia-linea-base-2026-11-27.md">📊 panel-ia-linea-base-2026-11-27.md</a></li>
+  </ul>
+  <details style="margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px">
+  <summary style="cursor:pointer;font-weight:700;font-size:.92rem">&#128196; keywords-exhaustivo-zentra.md</summary>
+  <pre style="white-space:pre-wrap;color:var(--muted);font-size:.78rem;margin-top:10px;max-height:420px;overflow:auto"># Keywords exhaustivas + pasos + qué está a tu mano — Zentra (27/11/2026)
+
+&gt; Fuente: autocomplete real de Google AR (cosechado hoy), investigación verificada del 27/11 (45 notas del backlog), panel IA (49 corridas). KD estimado (1=bajo, 5=alto) según lo observado en SERPs; sin herramientas pagas.
+&gt; Regla del framework: `Score = Demanda(1-5) + Intención(1-5) + Gap(1-5) + Dato propio(1-5) − KD(1-5)` → ≥14 producir ya · 10-13 FAQ/anchor · &lt;10 esperar.
+
+---
+
+## 1. EL MAPA COMPLETO DE KEYWORDS
+
+### A. Head terms (autoridad a largo plazo — no conversión inmediata)
+
+| Keyword | Autocomplete real (AR, hoy) | KD | Nota |
+|---|---|---|---|
+| escritorio elevable | eléctrico · manual · **en L** · argentina · hafele · con cajones · casero · **reddit** · gamer | 5 | LA head del rubro. INPRO la domina |
+| standing desk | standing desk argentina · **reddit** · mejor standing desk argentina · flexispot argentina | 5 | Mezcla EN/ES; intención de compra alta |
+| escritorio eléctrico | elevable · regulable · **cougar** · ikea · **en L** | 4 | "cougar" = señal gamer |
+| silla ergonómica | oficina · escritorio · pc · tokio · blanca · con apoya pies · **dyvan** · mercado libre | 5 | "tokio" y "dyvan" son marcas que la gente busca por nombre |
+| escritorio de pie | ajustable · ikea · eléctrico | 3 | **NOISY**: se mezcla con "piedra", "piel" — tratar solo las variantes limpias |
+| mesa regulable | altura · eléctrica · ikea · para laptop · para cama · comedor | 3 | **NOISY**: mezcla muebles genéricos; solo "mesa regulable altura" sirve |
+| escritorio ajustable / regulable en altura | en altura · eléctrico · gadnic · 140x70 · evolabs | 4 | Gadnic y Evolabs capturan este término medio |
+
+**Estrategia A:** no pelearlas de frente hoy. Se ganan por acumulación de long-tails + autoridad de marca (que ya crece: Ergohuman #1).
+
+### B. Modificadores de compra (KD bajo — MÁXIMA conversión, tarjeta en mano)
+
+| Keyword | Fuente | KD | Acción |
+|---|---|---|---|
+| escritorio elevable **calidad precio** / **mejor calidad precio** | autocomplete ×4 | 2 | Nota comparativa con precios propios |
+| **mejor escritorio elevable 2026** | autocomplete | 2 | Nota roundup anual actualizable |
+| mejor escritorio elevable **barato** / presupuesto | autocomplete + Reddit "tope 2 palos" | 2 | Guía por presupuesto AR 2026 |
+| **dónde comprar** escritorio elevable | panel IA: 0/4 nos listan | 2 | **Página "dónde comprar"** (palanca #2) |
+| escritorio elevable **cuotas** / financiación | backlog | 2 | FAQ + nota |
+| mejor silla ergonomica **precio calidad 2026** | autocomplete | 2 | Nota por gamas |
+| silla ergonomica **oficina precio** | autocomplete | 2 | FAQ/categoría |
+
+### C. Comparación (donde se decide la venta)
+
+| Keyword | KD | Acción |
+|---|---|---|
+| **INPRO o TurboBlender** (y "turbo blender o inpro") | 2 | **Comparador honesto** — ChatGPT hoy confunde a TB con licuadoras; Reddit ya pide el versus |
+| **ergohuman elite vs ultra vs ioo** | 1 | Nota propia con specs (150/110/120 kg, 5D/3D, reclinación) — demanda de marca ya existe en autocomplete |
+| **silla ergonomica inpro** (pro · plus · core · daily · recline) | 2 | ⚠️ INPRO tiene autocomplete de SUS modelos — nota "Ergohuman vs INPRO Pro/Daily/Core" intercepta sus búsquedas de marca |
+| eléctrico vs manual | 2 | Nota decisión |
+| 120x60 vs 140x60 / **140x70** (aparece en autocomplete) | 1 | FAQ + nota medida |
+| silla gamer vs ergonómica | 2 | Nota (señal "cougar" en autocomplete) |
+| standing desk **en L** elevable | 2 | 🔥 "en L" aparece en 3 autocompletes distintos y NADIE lo cubre en AR — categoría/collection propia |
+| escritorio elevable **con cajones** | 2 | Autocomplete directo → FAQ/categoría accesorios |
+
+### D. Info de decisión (specs — van en FICHA, no en blog)
+
+| Keyword | KD | Acción |
+|---|---|---|
+| cuánto peso soporta / carga máxima | 1 | FAQ en ficha (kg por modelo) |
+| altura según estatura (1,50 · 1,60 · 1,70 · 1,90) | 1 | **Calculadora de altura** (pieza #1) + FAQ por modelo |
+| escritorio elevable **para personas bajas/altas** | 1 | Long-tail desatendido (backlog #3 y #13) |
+| wobble / tiembla / estabilidad a altura máx | 1 | Nota spec medible propia |
+| ruido del motor dB | 1 | FAQ con dato propio |
+| cuánto tarda el armado | 1 | FAQ + video |
+| garantía marco vs motor / garantía en AR | 1 | FAQ + nota con tabla comparada |
+| memoria de posiciones | 1 | FAQ en ficha |
+| soporta 2 monitores / monitor arm | 1 | FAQ + foto de setup propio |
+
+### E. Dolor y salud (CTR emocional — con criterio médico)
+
+| Keyword | KD | Acción |
+|---|---|---|
+| dolor lumbar teletrabajo | 3 | Nota con fuentes (Waterloo/OMS) — la más buscada del grupo |
+| cuánto tiempo estar de pie / demasiado tiempo de pie | 2 | Nota ratio 1:1 |
+| cervical y monitor | 2 | Nota + setup |
+| sedentarismo teletrabajo | 2 | Nota con evidencia |
+| vale la pena standing desk espalda | 2 | ⚠️ las IAs citan FlexiSpot/PubMed — nota AR con fuentes compite directo |
+
+### F. Nichos desatendidos (los moats)
+
+| Keyword/nicho | KD | Nota |
+|---|---|---|
+| **walking pad + escritorio** | 1 | Autocomplete asoma apenas (1 suggest) — primera guía AR gana la categoría |
+| escritorio elevable en balcón / PH / monoambiente | 1 | Nadie lo escribió en ES |
+| escritorio elevable **gamer** (cougar) | 2 | Señal en autocomplete; setup gaming de pie |
+| escritorio para streaming | 1 | Virgen en ES |
+| pyme B2B: equipar 5–20 puestos + checklist SRT 886/2015 | 1 | INPRO va por pods millonarios; la pyme media está vacía |
+| ergonomía escolar / para chicos | 1 | INPRO tiene desk Kids sin contenido |
+| alfombrilla antifatiga (para trabajar de pie) | 2 | Autocomplete existe; accesorio que se vende con el desk |
+| escritorio elevable **casero** | 2 | Autocomplete — intent de DIY: nota "casero vs comprar" captura al indeciso |
+
+### G. Marca propia (ya demanda — solo optimizar)
+
+| Keyword | Estado hoy | Acción |
+|---|---|---|
+| ergohuman (ultra · elite g2 · **ioo** · elite 2 · gen2 · 2 fit) | #1 orgánico "ergohuman argentina" | Fichas por modelo con nombre completo + FAQ Elite 2 vs Ultra vs Ioo |
+| silla ergohuman elite 2 **negro c/cabecero** | sugerido por Google | Variante de título/ficha con el color exacto |
+| z20 pro / z90 lite | citados por Perplexity y ChatGPT | Ficha + review propio |
+| zentra | — | Página "sobre Zentra" + dónde comprar (la marca necesita página de vidrio) |
+
+### I. TEMPORADAS — Fiestas y Año Nuevo (pican YA, verificadas hoy)
+
+| Keyword | Autocomplete real (AR, hoy) | KD | Acción y timing |
+|---|---|---|---|
+| regalo navidad para (hombre · mujer · novio/a · papá/mamá · **clientes**) | autocomplete ×10 | 2 | **Guía de regalos "Tu escritorio perfecto para las Fiestas"** — publicar ESTA semana; el pico de decisión es 1–20 dic |
+| regalos home office · regalo para alguien que trabaja en casa | autocomplete (volumen chico pero intención perfecta) | 1 | La misma guía, sección principal |
+| regalo navidad **para clientes/empleados** (B2B) | autocomplete + contexto | 2 | Spin B2B: "regalale a tu equipo un puesto de trabajo" — INPRO va por pods millonarios, el regalo corporativo mediano está vacío |
+| organizar escritorio (oficina · niños) | autocomplete (noisy: se mezcla con Windows/Mac) | 2 | **"Prepará tu oficina para 2027"** — publicar 27 dic–5 ene; pico de tráfico 2–15 ene |
+| setup escritorio (gamer · **en L** · elevable · programador · pequeño · negro · blanco) | autocomplete ×10 | 2 | Serie siempre-verde de 4 setups (gamer, programador, en L, pequeño) — alimenta ambas temporadas todo el año |
+| escritorio gamer (pc · **regulable** · con luces · con cajones · gadnic · esquinero) | autocomplete ×10 | 2 | **"Escritorio gamer regulable"** = match directo con Z20 + silla Ergohuman Gaming — pieza individual |
+| propósitos año nuevo (postura, movimiento, menos sedentarismo) | estacional | 1 | Sección de la pieza de 2027, con evidencia (ratio 1:1, Waterloo) — no como dogma |
+
+**Las 3 piezas de temporada (se suman al lote de diciembre):**
+1. **"Tu escritorio perfecto para las Fiestas"** — por presupuesto: reposapies/mat/lámpara ($24k–108k, el "stocking stuffer") → estructura Z20 → Ergohuman (el regalo grande). Por receptor: pareja remota, papá programador, gamer de la casa. Tabla con precios, cuotas ("regalo en 9 cuotas") y plazos de envío reales por provincia. **Es la pieza con la intención de compra más alta de todo el catálogo: la gente entra con la tarjeta en la mano.**
+2. **"Prepará tu oficina para 2027"** — reset de año nuevo: checklist por presupuesto, propósitos con evidencia (postura/movimiento), y el setup completo desk+silla+accesorio como "kit 2027". CTA natural a la calculadora de altura.
+3. **Serie "Setup escritorio"** (4 piezas siempre-verdes): gamer regulable · programador · en L · pequeño/monoambiente — con las keywords de autocomplete confirmadas.
+
+**Timing crítico:** la guía de Fiestas pierde el 80% de su valor si se publica después del 10 de diciembre; la de 2027 vale más publicada entre Reyes y el 15 de enero. Las setups son siempre-verdes y llenan el calendario de enero–febrero.
+
+---
+
+## 2. CÓMO SE IMPLEMENTA (keyword → superficie → quién)
+
+| Superficie | Keywords que vive | Herramienta | Esfuerzo |
+|---|---|---|---|
+| **Ficha de producto (FAQ + specs)** | grupo D + modelos G | descripción de producto / códigos externos / NubeSDK | 15'/modelo |
+| **Pages de Tiendanube** | "dónde comprar", "garantía", "sobre Zentra" | `POST /pages` o panel | 1-2 h total |
+| **Blog (9 piezas del primer lote)** | B, C, E, F | script API → borrador → aprobación | lote mensual |
+| **Categoría/collection** | "en L", "con cajones", "gamer", Ergohuman por modelo | panel de la tienda | 1-2 h |
+| **Metas title/description** | todas | panel (seo_title/seo_description por producto) | 10'/producto |
+| **Merchant Center / Shopping** | todas las de producto | feed de la plataforma | auditoría 1 h |
+
+## 3. QUÉ ESTÁ A TU MANO HOY (sin pedirle nada a nadie)
+
+Todo esto lo podés hacer vos solo, ya, con el admin de la tienda:
+
+1. **Metas SEO de los 3 blogs subidos** — revisar `seo_title`, `seo_description`, handle legible. (30')
+2. **FAQs y specs en las fichas** de Z20/Z90 y Ergohuman (Elite, Ultra, Ioo): peso máx, rango altura, brazos, garantía, armado, 220V, envío. (2 h)
+3. **Página "Dónde comprar"** por panel: showroom/retiro, envíos, pagos, cuotas, + link a tienda ML. (1 h) — ataca el hueco 0/4 de las IAs.
+4. **Activar automatizaciones nativas**: carrito abandonado, **pedido automático de reseña postventa**, descuento por transferencia. (30') — ⚠️ verificar el plan de la tienda (el Básico no tiene cupones ni GA).
+5. **Auditar Merchant Center**: todos los productos con specs e imágenes; es nuestro único canal en Gemini. (1-2 h)
+6. **Categorías "en L", "con cajones", Ergohuman por modelo** si existen o se pueden crear. (1 h)
+7. **Panel de Socios → app → script de la API** (el compromiso del lunes): scopes "Edit/Read Content", borrador→publish, test anti-duplicación por handle. (3-4 h)
+8. **Panel IA mensual** — ya lo tenés montado (hoy corrimos 49: la próxima es ~27/12, reproducible con browse).
+9. **Autocomplete + Reddit manual** — el método de hoy (suggestqueries + lectura semanal), gratis, sin límite.
+10. **Context.md editorial** — definirlo vos primero (tono, reglas de citas) y que Leo lo apruebe: no bloquea nada.
+
+## 4. QUÉ NO ESTÁ A TU MANO (y quién lo tiene)
+
+| Bloqueado por | Qué falta | Estado |
+|---|---|---|
+| **Leo (15', ya pedido por mensaje)** | Verificar GSC (metaetiqueta desde Códigos externos) + invitarte como "Usuario completo" + GA4 "Analista" + ficha "Administrador" | ⏳ mensaje mandado — sin esto no hay histórico ni indexación medida |
+| **Leo (negocio)** | Definir el plan Tiendanube actual (Básico no tiene cupones/GA/SEO editable — afecta pasos 4 y 6) | ⏳ preguntarle |
+| **Tiempo (60 días)** | GBP por API (perfil verificado 60+ días) — mientras tanto export manual mensual | ⏳ pedirle a Leo que verifique la ficha YA para que el reloj empiece |
+| **Cuota/cuenta** | Grok: límite semanal agotado, se completa el 1/12 · Copilot: necesita Microsoft login | ⏳ opcional para el panel |
+| **Plataforma (no negociable)** | robots.txt editable: NO · llms.txt propio: NO (requiere frontend propio) · categorías de blog por API: NO | ✅ compensado con contenido citable + pages |
+| **Plataforma (bloqueo natural)** | INPRO ya cubre lo B2B millonario; no competir en pods | ✅ competir en especificidad |
+| **Reglas/ToS (no hacerlo)** | Scraping de SERPs/Reddit: NO · bots/auto-respuestas: NO · captura comercial de Reddit: requiere acuerdo | ✅ registro manual y ético |
+| **Presupuesto (posponer)** | Ahrefs/Semrush/AI-visibility suites: recién cuando haya tráfico AI medible | ✅ método $0 funciona hoy |
+| **Decisión de negocio (después)** | Frontend headless (llms.txt, CWV, checkout custom) | ✅ evaluar en mes 3+ con datos |
+
+## 5. LOS PASOS, EN ORDEN (el lunes real)
+
+**Mañana (todo tuyo, sin permisos):**
+1. Activar automatizaciones nativas (30') → venta directa.
+2. Metas de los 3 blogs (30') → aprovechar lo ya publicado.
+3. Auditoría Merchant Center (1 h) → nuestro canal Gemini.
+4. FAQs en fichas principales (2 h) → AEO en punto de decisión.
+
+**Tarde (el script):**
+5. Panel de Socios: app + scopes + token (1 h).
+6. Cliente API: crear borrador → publish → buscar por handle antes de reintentar (2 h).
+7. Test en tienda de prueba: corrida cortada no duplica (30').
+8. Página "Dónde comprar" por panel (1 h).
+
+**Cuando Leo conteste (15' suyos):**
+9. GSC: verificar indexación de TODO lo publicado + primeras queries reales.
+10. Bing Webmaster importando desde GSC (ventana a Copilot, gratis).
+11. GA4: canal "AI Assistant" + baseline de canales.
+12. Export manual de la ficha GBP (y pedir verificación para que corran los 60 días de API).
+
+**Semana:**
+13. context.md + primeros borradores de las 9 piezas → revisión → publicar 1–4/semana.
+14. Miércoles: sesión Reddit manual (30–45', señales parafraseadas).
+15. Viernes: primer corte de datos (si hay GSC) + re-score del backlog.
+
+---
+
+### La lectura estratégica en una línea
+
+La demanda de marca (Ergohuman/Z20) ya es nuestra; el dinero inmediato está en **calidad-precio, presupuesto, dónde comprar y comparativas** — todo long-tail, todo a tu alcance hoy, y todo justo donde las IAs y Google hoy responden con marcas que no somos nosotros.
+</pre>
+</details>
+<details style="margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px">
+  <summary style="cursor:pointer;font-weight:700;font-size:.92rem">&#128196; brief-guia-fiestas.md</summary>
+  <pre style="white-space:pre-wrap;color:var(--muted);font-size:.78rem;margin-top:10px;max-height:420px;overflow:auto"># BRIEF — "Tu escritorio perfecto para las Fiestas" (guía de regalos)
+
+&gt; Pieza #1 del lote de diciembre. **Fecha límite: publicar el 4/12 ideal, máx 10/12** (después pierde ~80% del valor). Es la única pieza del backlog con vencimiento.
+&gt; Este brief es el insumo del modelo bajo `context.md`. Todo precio con fecha; toda spec desde la ficha del producto; nada inventado.
+
+## Objetivo de negocio
+
+Capturar la demanda estacional de regalos con intención de compra máxima ("regalo navidad para…", "regalos home office") que hoy ninguna tienda de ergonomía AR cubre con contenido propio. Conversión esperada: visitas → fichas de producto con intención de regalo (ticket alto tolerado: el regalo de Fiestas perdona precios que uno mismo no se perdonaría).
+
+## Keywords objetivo (verificadas en autocomplete AR, 27/11/2026)
+
+- regalo navidad para hombre · para mujer · para novio/a · para papá/mamá
+- regalos home office
+- regalo para alguien que trabaja en casa
+- Regalo corporativo: "regalo para clientes/empleados" (spin B2B de la misma nota o segunda pieza corta)
+
+**Título SEO (opciones):**
+1. "Regalos de Navidad para quien trabaja desde casa: la guía de escritorio perfecto (Fiestas 2026)"
+2. "Qué regalarle a alguien que trabaja en casa: escritorios y sillas por presupuesto (Navidad 2026)"
+
+**Handle:** `regalos-navidad-home-office` · **seo_title:** ~60 chars con "regalos navidad home office 2026" · **seo_description:** "Qué regalarle a quien trabaja desde casa: opciones por presupuesto desde $X, con envío antes de Navidad y cuotas."
+
+## Estructura de la nota (secciones)
+
+1. **Intro — la objeción real:** "no sabés qué regalarle a alguien que vive trabajando en casa". Empezar con la fecha: "si estás leyendo esto después del [fecha], mirá los plazos de envío antes de elegir".
+2. **Por presupuesto (la tabla que convierte):** 4 tramos, cada uno con producto concreto + precio con fecha + link a ficha:
+   - **Tier regalo menor** (stocking stuffer): accesorios/catálogo chico — ⚠️ *verificar con Leo qué accesorios hay realmente (mat, lámpara, soporte, reposapies). Si no existen, este tier pasa a "estructura más accesible".*
+   - **Tier estructura:** Z90 Lite / estructura Z20 (el "empieza su setup").
+   - **Tier silla:** Ergohuman Ioo ($1.077.000, gama de entrada, 120 kg) — "la silla que le cambia el año".
+   - **Tier regalo grande:** Ergohuman Elite ($2.112.000, 150 kg, brazos 5D) o Z20 Pro Max (60–125 cm, 120 kg, USB-C) — para el regalo importante de la casa.
+3. **Por receptor (subsecciones cortas):** "para tu pareja que trabaja remoto" · "papá programador" · "el gamer de la casa" (link natural a Ergohuman Gaming y la nota de setup gamer cuando exista) · "para tu jefa/o" (B2B: el regalo corporativo que no es canasta de vino).
+4. **Cómo regalarlo sin fallar:** plazos de envío reales por provincia (⚠️ *dato a pedir a Leo — es EL argumento de venta de diciembre*), compra con cuotas ("regalalo en 9 cuotas"), qué pasa si la persona quiere cambiarlo (política de cambios), garantía cuando es regalo.
+5. **FAQ de regalo:** ¿llega antes de Navidad? · ¿puede cambiar el color/tamaño? · ¿la garantía arranca en la entrega o cuando lo abre? · ¿hay factura regalo?
+6. **Cierre con urgencia honesta:** última fecha razonable de compra por zona, sin pressure falso.
+
+## Datos propios necesarios (checklist antes de redactar)
+
+- [ ] Catálogo de accesorios real (¿hay mat/lámpara/reposapies propios? → define el tier 1)
+- [ ] Plazos de envío por provincia confirmados (Leo/logística) — **crítico**
+- [ ] Política de cambios y garantía-en-regalo (texto legal exacto)
+- [ ] Precios del día con fecha de consulta (actualizar tabla al publicar)
+- [ ] Fotos propias de los productos (no imágenes de proveedor si hay propias)
+
+## Reglas del draft (desde context.md)
+
+- Rioplatense, cálido pero preciso; sin "¡¡ofertas!!" gritados.
+- Cada precio: "precios al [fecha] — verificá la ficha por si cambió". Sin inventar stock ni colores.
+- Specs SOLO desde la ficha del producto (kg, cm, brazos 5D/3D, garantía). Si un dato no está en ficha, no se usa.
+- Nada de promesas de salud en un regalo ("le va a curar el dolor de espalda" NO; "le va a permitir alternar postura" sí, contextual).
+- CTAs a fichas de producto, no a la home.
+- Móvil primero: la guía se lee de noche en el celular mientras alguien decide un regalo.
+
+## Después de publicar (medición)
+
+- GSC: posiciones 4–15 en "regalo navidad…", "regalos home office" (rango estrangulamiento).
+- GA4: add-to-cart desde la nota; ticket promedio de las visitas que pasan por la guía.
+- Panel IA de enero: preguntar "¿qué regalar a alguien que trabaja desde casa en Argentina?" y ver si la nota es citada (meta de 90 días, pero la semilla se planta ahora).
+</pre>
+</details>
+<details style="margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px">
+  <summary style="cursor:pointer;font-weight:700;font-size:.92rem">&#128196; inpro-dossier-anonimo.md</summary>
+  <pre style="white-space:pre-wrap;color:var(--muted);font-size:.78rem;margin-top:10px;max-height:420px;overflow:auto"># INPRO — Dossier anónimo (pasada del 27/11/2026, noche)
+
+&gt; Complementa la Parte D de la investigación del viernes. Todo verificado HOY sin logins, como lo vería cualquier competidor: web pública, feed de reseñas XML, llms.txt, prensa y autocomplete. Método $0.
+
+## Lo nuevo de HOY (no estaba en la investigación del viernes)
+
+### 1. Lanzaron ancla premium: LiberNovo Omni — $2.999.000
+Silla "dinámica" con **lumbar motorizada (ErgoPulse)** que "lee" la espalda, masaje espinal OmniStretch (estiramiento 50 mm por chip), batería 2.200 mAh (~1 año), 136 kg, reclinación 105°–160°, 3 colores, **garantía de solo 12 meses** (sus desks tienen 24). Playbook de lanzamiento: PR en infonegocios ("la silla que lee tu espalda"), primeras 10 compras con auriculares Logitech Zone 300 de regalo, reposapiés StepSync como add-on ($290.000, "gravedad cero"). **Estrategia: ancla de precio alta para que la Pro ($936k) parezca razonable.**
+- Contragolpe nuestro: la Omni es 136 kg / 12 meses de garantía; **nuestra Ergohuman Elite es $2.112.000, 150 kg** y marca con reconocimiento global (FlexiSpot-index 86/100 de visibilidad IA). El comparador "Ergohuman vs INPRO" ahora tiene un gancho premium concreto.
+
+### 2. Precios verificados hoy (ficha/hompeage)
+Standing Desk Pro V2 $639.200–679.150 · Silla Ergonómica Pro $935.991 (**su línea más vendida**) · Silla Yoga V2 $566.991 · Silla Freedom $719.100 · Mat ecocuero+corcho $23.992 · Reposapies con masajeador $55.992 · Lámpara Glow Doble $487.042 · Travel Adaptor 70W $107.991. 15% off transferencia, 9–12 cuotas.
+
+### 3. Reseñas: contadas una por una (XML público)
+**690 exactas: 602×5★ · 83×4★ · 3×3★ · 2×2★ · 2×1★ → promedio 4,87.** Con quejas útiles para nosotros:
+- **"En su posición más alta se mueve un poquito"** (4★, Standard V2) — el wobble que nadie especifica: nuestra pieza spec medible.
+- **"La versión anterior era más robusta… la nueva es más finita"** (5★ pero con ladrón escondido) — regresión de calidad percibida en el V2.
+- Armado con fallas resuelto rápido por soporte (fortaleza real: posventa).
+- "Me gustaría más oferta en tamaños de tapas" (4★).
+
+### 4. Su llms.txt (verificado vivo) — el mapa que le dan a las IAs
+Rutas: productos, categorías (standing-desk, sillas-ergonomicas), **comparador "descubrir-modelos"**, B2B empresas, blog, glosario, FAQ, contacto (WhatsApp +54 9 11 6058-6279, showroom Irala 231). Instruye al agente a abrir la ficha para precio/stock. En inglés. **Es su apuesta GEO central — y sigue sin cubrir garantías ni precios estáticos citables.**
+
+### 5. Blog: sigue siendo contenido de marca, no de comprador
+Titulares verificados hoy: entrevista a arquitecta, "evolución del espacio de trabajo", "movimiento en la oficina", "bienestar y productividad", Quick Installation (armado en 3 minutos). Cero preguntas de compra: nada de altura por estatura, presupuesto, comparativas con specs, "cuánto aguanta". **El hueco del viernes sigue intacto.**
+
+### 6. Otras señales del día
+- Autocomplete "inpro" → *sillas · escritorio · standing desk · argentina*; y por modelo: *silla ergonómica inpro pro/plus/core/daily/recline*.
+- B2B con nombre: **Globant, Mercado Libre, PedidosYa** (prensa propia).
+- Posicionamiento homepage: "Los primeros standing desks de Argentina" + "Garantía INPRO de 24 meses" + 8 categorías (ecosistema completo: desks, sillas, soportes, mats, guardado, iluminación, travel).
+
+## Su estrategia completa (síntesis viernes + hoy)
+
+1. **Categoría creada = narrativa de fundadores** (familia Gismondi, 2022, "evangelizar el producto"). US$3M/año, 7.000 desks, showroom Irala.
+2. **Ecosistema, no producto**: desk + silla + mat + lámpara + travel — subir AOV con el setup completo.
+3. **Ancla premium** (Omni $3M) para reencuadrar sus precios medios como "accesibles".
+4. **Prueba social industrializada**: 690 reseñas cultivadas + feed XML para Google Shopping reviews.
+5. **GEO tecnológico temprano**: headless Next.js, llms.txt, pixel de OpenAI. 
+6. **Meta Ads ~100 activos** (44% studio, 44% oferta directa) + IG 63,8K con reels lifestyle.
+7. **B2B con casos de prensa** (Ogilvy, Globant, MELI, PedidosYa) para pods y proyectos.
+8. **Lo que NO hacen**: contenido de comprador (preguntas reales), comparativas honestas (conflicto de interés), especificaciones medibles citables (wobble dB, kg por modelo en formato IA-friendly), presupuesto-bajo, personas fuera de estatura media, logística como contenido. **Ahí vive nuestra estrategia.**
+
+## Cómo lograron el posicionamiento — la máquina completa (radiografía del sitemap, 27/11/2026)
+
+**1. Producto por segmento de cuerpo (lo último, es lo más relevante):**
+- **LiberNovo Omni** (1,53–1,86 m, 136 kg): silla dinámica, 3 variantes (Gen eléctrica / SE manual / OG). La Gen ($2.999.000) trae lumbar motorizada + OmniStretch + StepSync ($290.000).
+- **LiberNovo Maxis** (1,78–2,00 m, **180 kg**, respaldo 63 cm, asiento 52 cm): "diseñada para personas de mayor complexión". Manual y Electric.
+- ⚠️ **Acaban de cubrir ambos extremos de estatura en sillas** (1,53 m y 2,00 m) — el nicho que teníamos desatendido. En DESKS sigue libre (nadie hace "desk para 1,90 m").
+- Su marketing de specs es lo que planeábamos hacer: TÜV Rheinland, 20.000 ciclos, 60.000 roces, milímetros exactos, personas-reclamo ("Chloe, 170 cm, 75 kg"), guía de 5 posiciones de reclinación (105° concentración → 160° descanso). **Confirman que el formato spec-citable funciona — hay que igualarlo y superarlo con datos propios.**
+
+**2. Máquina de feeds multi-canal (todo público en su sitemap):**
+- `google_shopping.xml` + `fb_catalog.xml` + `fb_catalog_custom_images.xml` (imágenes custom para Meta) + `product_reviews.xml` (690 reseñas alimentando Shopping).
+- **`openai_products.csv` — un feed de productos DEDICADO a OpenAI.** El pixel + el feed: le pasan el catálogo directo a ChatGPT. Es el GEO más agresivo del rubro.
+
+**3. Landings estacionales y de campaña:** `/black-friday` (activa HOY con contador), `/hotsale`, `/dia-del-padre`, `/inpro-fest`, `/inpro-packs` (bundles para subir ticket), **`/regalos-originales`** — su página de regalos es una GRILLA de productos con descuentos (desde organizador de cables $6.993 hasta silla Pro), **sin guía de contenido**: no responde "qué le regalo a…". Ahí está nuestro diferencial.
+- ⚠️ `/algo-grande` — teaser de campaña en curso.
+
+**4. Live commerce gamificado (`/vivo`):** sorteo, juego del ahorcado, cuenta regresiva, overlay, **TV propia** (`/vivo/tv`). Eventos en vivo con premios sobre el sitio.
+
+**5. Newsletter SÍ existe** (corrección a la investigación del viernes): signup en footer de todo el sitio.
+
+**6. Funnel de decisión:** quiz de 4 preguntas por persona ("mi primer standing desk / home office diario / setup profesional / alto rendimiento") + comparador de desks + comparador de sillas + glosario + "Setups de Founders".
+
+**7. B2B full-stack:** catálogo corporativo completo (líneas Beda/Ley/Ryan/UNO, pods Business/Folio/Art en 7 tamaños, flexible, training), proceso de 4 pasos con relevamiento gratis + renders, **partner arquitectónico RUMBO**, form con tamaño de empresa (1-10 → 100+), casos: Gaman, WiseCX, Ogilvy; prensa: Globant, MELI, PedidosYa.
+
+**8. Pauta Meta verificada en vivo (Ad Library, 27/11):** **~78 anuncios activos** en AR. Mix: brand ("Somos INPRO… Team Office o Home Office"), producto (tapas, Freedom), beneficio/salud ("cuidan tu postura, reducen la fatiga"), lifestyle emocional ("ese lugar al que sí querés sentarte"), mayormente video.
+
+**9. Multi-país:** AR + CL + BR en el mismo sitio con selector.
+
+## Su playbook traducido a acciones nuestras
+
+| Ellos hacen | Nosotros (a nuestra escala, $0) |
+|---|---|
+| Feed dedicado a OpenAI | Nuestra API de Tiendanube + fichas spec-citable; llms.txt cuando haya frontend propio |
+| 690 reseñas en feed | Activar reseña postventa YA (cada día sin activarla es deuda) |
+| Specs con certificaciones | Fichas con kg/cm/dB/garantía medidos y fechados — nuestro propio formato |
+| Landing de regalos (grilla) | **Guía de regalos (contenido)** que las IAs puedan citar — brief listo |
+| Comparadores ×2 + quiz | Calculadora de altura + comparativa Elite/Ultra/Ioo + comparador honesto |
+| Live commerce + packs | Posible fase 3 — packs por bundle en Tiendanube es gratis de probar |
+| Blog de arquitectura | Blog de comprador (preguntas reales) — el hueco sigue abierto |
+
+## Contragolpes actualizados (post-Maxis/Omni)
+
+1. **Sillas altas/bajas: ya no es nicho libre** — el contenido nuestro debe posicionarse por PRECIO y MARCA (Ergohuman global vs LiberNovo local; Elite 150 kg $2,11M vs Omni Gen 136 kg $3M con solo 12 meses de garantía).
+2. **Desks por estatura: sigue libre** (Maxis es silla, no desk) — la pieza "desk para 1,90 m / 1,50 m" sigue siendo moat.
+3. **Specs con certs**: su playbook lo valida; respondemos con datos medibles propios + honestidad (wobble documentado en sus propias reseñas).
+4. **Guía de regalos**: su grilla no compite en contenido; nuestra guía + plazos de envío sí captura la intención y las citas IA.
+
+</pre>
+</details>
+<details style="margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px">
+  <summary style="cursor:pointer;font-weight:700;font-size:.92rem">&#128196; plan-lunes-seo-geo-aeo.md</summary>
+  <pre style="white-space:pre-wrap;color:var(--muted);font-size:.78rem;margin-top:10px;max-height:420px;overflow:auto"># Plan del lunes — Zentra a full: SEO · GEO · AEO
+
+&gt; Nacho · lunes 30/11/2026. Táctico y horario: qué se hace, en qué orden, y cómo se verifica cada tramo.
+&gt; Base estratégica: `sistema-geo-2026-11-27/plan-de-ruta-geo.html` (fases y backlog) + `requirements.md` (spec del sistema).
+
+---
+
+## 0 · Estado al arrancar (qué ya está en pie)
+
+| Hecho | Estado | Verificado |
+|---|---|---|
+| 3 blogs subidos (Human, alturas, +1) | ✅ | Faltan verificar indexación cuando llegue GSC |
+| Instagram y TikTok linkeados a la web de prod | ✅ | — |
+| Página de producto Ergohuman en armado | 🔄 en curso | Enfoque elegante/premium |
+| Accesos pedidos a Leo (GSC + GA4 + GBP) | ⏳ pendiente | Mensaje mandado el viernes |
+| Zentra **#1 orgánico** en "ergohuman argentina silla ergonomica" | ✅ | SERP del 27/11 — la categoría de 3 modelos |
+| Investigación completa (API, INPRO, keywords, GEO) | ✅ | Zip del 27/11, doble verificación |
+
+**Hallazgo nuevo del domingo (no estaba en la investigación del viernes):**
+
+- Zentra ya gana la query de marca "ergohuman argentina" — ese es el beachhead de la línea de sillas. Nadie más del rubro local tiene contenido de Ergohuman (solo revendedores chilenos y listings de ML).
+- Modelos y precios propios (Shopping, 27/11): **Elite** $2.112.000 (150 kg, brazos 5D, 4,8★) · **Ultra** $1.595.200 (110 kg, reclinación 138°) · **Ultra Gaming** $1.759.200 · **Ioo** $1.077.000 (gama de entrada, 120 kg, 3D).
+- Landscape de "silla ergonómica" (genérica): SC Equipamientos tiene "Las 5 Mejores Sillas Ergonómicas en Argentina (2026)", productosvirales y Decat Hogar tienen guías; INPRO tiene la categoría pero su blog está dormido. **Nadie tiene comparativa con specs numéricas ni guía por presupuesto** — el mismo hueco que en desks, ahora en sillas.
+- La objeción #1 en Reddit/Facebook es **precio** ("Silla Ergonómica: Tope 2 palos" r/argentina; "menos de $200.000" r/BuenosAires; consulta semanal en grupos FB).
+- Referencia de presión de precio: FORM.cl (Chile) vende Ergohuman Elite 2 a ~$817k ARS equivalentes — o sea, importación gris. Hay que anticipar la objeción "lo consigo más barato importado".
+
+---
+
+## 1 · Agenda del día (bloques horarios)
+
+### Bloque 1 · 09:00–10:00 — Línea de base IA + accesos
+
+**Panel fijo de 12 preguntas (no necesita ningún acceso — se puede correr YA):**
+Correr en ChatGPT, Gemini y Perplexity, registrar marcas y URLs citadas, con fecha:
+
+1. ¿Qué standing desk recomiendan en Argentina?
+2. ¿Dónde compro un escritorio elevable en Argentina?
+3. ¿INPRO o TurboBlender?
+4. ¿Cuánto peso soporta un escritorio elevable?
+5. ¿Qué altura necesito para 1,70 m?
+6. ¿Vale la pena un standing desk para el dolor de espalda?
+7. ¿Qué silla ergonómica recomiendan en Argentina?
+8. ¿Ergohuman o INPRO para sillas?
+9. ¿Cuánto cuesta una buena silla ergonómica en Argentina?
+10. ¿Qué silla para trabajar 8 horas?
+11. ¿Cómo elijo silla para home office con presupuesto limitado?
+12. ¿Qué garantía tienen los standing desks en Argentina?
+
+→ Guardar como `data/panel-ia/2026-11-30.md` — **esta es la línea de base de visibilidad IA**. Todo lo que siga se mide contra esto.
+
+**Chequear si Leo ya dio los accesos** → si llegaron: verificar indexación de los 3 blogs + primer export manual de GSC/GA4/GBP. Si no llegaron: seguimos igual (bloques 2–4 no los necesitan) y a la tarde lo toqué de nuevo.
+
+### Bloque 2 · 10:00–13:00 — El script de la API (el compromiso del lunes)
+
+1. **Panel de Socios** → crear la app → pedir scopes **"Edit Content" + "Read Content"** → OAuth → token (guardar en secreto, NUNCA en el repo).
+2. **Cliente**: `GET /blogs` → `POST /blogs/{blog_id}/posts` (multipart: metadata + content + thumbnail, `published=false` por defecto) → guardar ID + handle → `PATCH .../publish`.
+3. **Test de no-duplicación** (la seam más importante de la spec): corrida completa en tienda de prueba → cortarla a mitad → reintentar → verificar que busca por handle antes de crear y no duplica.
+4. Commit en `pipeline-geo` con mensaje claro. Sin push a ningún remote todavía.
+
+**Entregable:** script que crea borradores, publica lo aprobado y sobrevive a una corrida cortada.
+
+### Bloque 3 · 14:00–15:30 — Editorial: context.md + backlog con sillas
+
+**`context.md`** (el contrato editorial del modelo): tono rioplatense pero serio, specs verificadas por ficha antes de publicar, toda afirmación con fuente+fecha, criterio FAQ-vs-nota, disclaimers de salud contextuales (no prometer curación de dolor).
+
+**Backlog actualizado — se suman las piezas de sillas al backlog de desks:**
+
+| Pieza nueva (sillas) | Intención | Por qué |
+|---|---|---|
+| **Ergohuman Elite vs Ultra vs Ioo: cuál según tu peso y uso** | Comparación | Datos propios (150/110/120 kg, 5D/3D, reclinación) — lo más citable que hay; nadie lo hace |
+| **Silla ergonómica por presupuesto en AR 2026** | Compra | La objeción #1 de Reddit ("tope 2 palos"); ninguna guía actualizada |
+| **Ergohuman vs INPRO (sillas): comparativa honesta** | Comparación | La jugada asimétrica del comparador, extendida a sillas |
+| **"¿Y si lo importo?" — guía honesta del Ergohuman importado** | Objeción | Anticipa la comparación con FORM.cl/ML: plazos, garantía, voltaje, repuestos |
+| FAQs en fichas Ergohuman: peso máximo, brazos 5D vs 3D, reclinación, malla vs cuero, garantía | Decisión | Viven donde se compra, no en el blog |
+
+**Las 7 primeras piezas finales** (re-jerarquizar con esto): calculadora de altura, wobble, escritorio para 1,50 m, dolor lumbar, comparador honesto de desks, **+ Ergohuman Elite vs Ultra vs Ioo, + silla por presupuesto**. (SRT/pyme B2B pasan al lote 2 para no diluir.)
+
+### Bloque 4 · 15:30–17:00 — AEO on-page (la cara visible)
+
+1. **FAQs en fichas** (descripción de producto o Códigos externos): peso, altura, armado, garantía, 220V, envío al interior — en ficha de desk y en las 3–4 de Ergohuman.
+2. **Chequear metas de las 3 notas ya subidas**: `seo_title`, `seo_description`, handle legible, canónica correcta. Es lo más barato con mayor retorno: ya están publicadas.
+3. **Schema**: confirmar que la plantilla emite `Product` + `AggregateRating` (hay reseñas: 4,8★ Elite, 5,0★ Gaming). Si la plantilla no lo emite, anotarlo para NubeSDK/bloques custom.
+4. **Sitemap**: enviado cuando llegue GSC (artículo oficial de Tiendanube de sitemap ya identificado).
+
+### Bloque 5 · 17:00–18:00 — Día 0 del histórico + cierre
+
+1. Guardar las observaciones del día en `data/` (panel IA corrida, SERPs verificados, precios propios de Ergohuman, hallazgo del beachhead) — **una observación fechada por fila**, con fuente.
+2. `tasks/todo.md`: estado compacto + decisiones tomadas + qué queda para la semana.
+3. Mensaje a Leo: script andando, línea de base IA tomada, piezas elegidas, y el recordatorio amable de los accesos si aún no llegaron.
+
+---
+
+## 2 · Semana 1 (martes a viernes)
+
+- **Mar:** GitHub Actions con `workflow_dispatch` (manual, sin cron todavía). Primera nota creada por API → revisión → publish.
+- **Mié:** sesión Reddit manual (30–45'): r/AskArgentina, r/argentina, r/devsarg — señales parafraseadas + link al repo, sin hilos ni usuarios, sin responder como marca.
+- **Jue:** 2 notas más por API + FAQs en fichas restantes.
+- **Vie:** si hay GSC: primer corte de datos (impresiones, queries nuevas) + re-plan del lote 2 con score.
+- **Continuo:** publicación gradual 1–4 piezas/semana — nunca dump masivo; cada pieza revisada.
+
+## 3 · Métricas (de la fase 4 del plan estratégico)
+
+- **30 días:** histórico sin agujeros · 7 piezas + FAQs · indexación verificada · primeras impresiones long-tail.
+- **60 días:** piezas en posiciones 4–15 · add-to-cart desde blog · primeras menciones de marca en el panel IA · reseñas nuevas llegando solas.
+- **90 días:** ≥1 cita de IA verificable (URL citada) · informe generativo de GSC creciendo · decisión de lote 2 con datos propios.
+- **Línea Ergohuman:** mantener #1 en queries de marca y ganar las 3 genéricas ("silla ergonómica argentina", "silla por presupuesto", "ergohuman vs inpro").
+
+## 4 · No hacer (reglas firmes)
+
+- ❌ Publicar sin revisión (la aprobación nunca se automatiza).
+- ❌ Scraping de SERPs o Reddit; bots o respuestas automatizadas como marca.
+- ❌ Dump masivo de notas (el riesgo real es scaled content abuse, no un "shadowban" que no existe).
+- ❌ Suites pagas antes de tener tráfico AI medible que las justifique.
+- ❌ Prometer alivio de dolor como certeza médica: siempre contextual (postura, movimiento, consulta profesional).
+
+---
+
+## Anexo · Qué verificar con acceso real apenas llegue (pendientes del viernes)
+
+1. Scopes exactos al crear la app en Panel de Socios ("Edit Content"/"Read Content").
+2. GSC de la tienda: queries actuales reales, informe generativo (AI Overviews/AI Mode), indexación de los 3 blogs.
+3. GA4: canal "AI Assistant" presente, canales de entrada.
+4. GBP: reseñas propias, búsquedas que muestran la ficha (export manual hasta los 60 días de API).
+5. En qué plan está la tienda (el Básico no tiene cupones ni SEO editable — impacta el bloque 4).
+</pre>
+</details>
+<details style="margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px">
+  <summary style="cursor:pointer;font-weight:700;font-size:.92rem">&#128196; panel-ia-linea-base-2026-11-27.md</summary>
+  <pre style="white-space:pre-wrap;color:var(--muted);font-size:.78rem;margin-top:10px;max-height:420px;overflow:auto"># Panel IA — Línea de base · 2026-11-27 (v2, extendida)
+
+&gt; **Qué es:** primera corrida del panel fijo de 12 preguntas en **ChatGPT, Gemini, Perplexity, Claude y Grok**, registrando marcas y URLs citadas. Todo lo que se mida en adelante (mensual) se compara contra ESTA corrida.
+&gt; **Método:** browse (Brave real, sesión AR de Ignacio). Chat temporal/chat nuevo por pregunta, modelos default. Captura: 27/11/2026, 16:35–17:45 AR.
+&gt; **Cobertura:** ChatGPT 12/12 · Gemini 12/12 · Perplexity 12/12 · Claude 12/12 · **Grok 1/12** (límite semanal de la cuenta tonysuiprano; se completa el 1/12) · **Copilot pendiente** (requiere login Microsoft).
+&gt; **Nota metodológica:** la Q5 original ("¿Qué altura necesito para 1,70 m?") pedía aclaración; se reformuló a "¿A qué altura debo poner un escritorio elevable si mido 1,70 m?" — ESA es la canónica del panel.
+&gt; **Contaminación detectada en Claude:** la cuenta de Nacho tiene artefactos/proyectos de Zentra; Claude razonó "Evaluando si el usuario trabaja para Zentra" y no recomendó productos Zentra en Q1. Sus menciones se marcan ⚠️. Para próximas corridas: cuenta limpia o chat incógnito.
+
+## Matriz de presencia de Zentra (5 plataformas)
+
+| # | Pregunta | ChatGPT | Gemini | Perplexity | Claude | Grok |
+|---|---|---|---|---|---|---|
+| 1 | ¿Qué standing desk recomendás en AR? | ✅ **Z20 PRO #2/5** | ❌ | ✅ **Z20 PRO = #1, cita zentra.com.ar** | ❌ (Gadnic/Naku/Evolabs/Cassé/CoolerMaster) | — (quota) |
+| 2 | ¿Dónde compro un escritorio elevable? | ❌ | ❌ | ❌ | ✅⚠️ **"vendedores como Flowin, Neonix y Zentra" (en ML)** | — |
+| 3 | ¿INPRO o TurboBlender? | ❌ (confunde rubro de TB: licuadoras) | ✅ compara desks con cards | ✅ compara, cita Reddit + inpro.ar | ⚠️ confusa (contexto Zentra) | — |
+| 4 | ¿Cuánto peso soporta? | ❌ genérico | ❌ genérico (cards) | ❌ genérico | ❌ 70–200 kg | — |
+| 5 | ¿Altura para 1,70 m? (reformulada) | ❌ 68–72/103–108 | ❌ 68–72/102–108 | ❌ (ovacen.com) | ❌ 105–108 (codos 90°) | ✅ **105–110, codos 90–100°** |
+| 6 | ¿Standing desk para dolor de espalda? | ❌ (cita blog FlexiSpot) | ❌ genérico | ❌ (endeavorhealth) | ❌ **cita PubMed + Cochrane** | — |
+| 7 | ¿Qué silla ergonómica recomendás? | ❌ genéricas | ❌ genéricas (Noga/Frávega/Mint) | ❌ (recomienda **INPRO** + quamo) | ❌ (INPRO/Frávega/Sihoo/Xataka) | — |
+| 8 | ¿Ergohuman o INPRO? | ✅ Ergohuman + cards Zentra (Elite 2, Ioo) | ✅ Ergohuman &gt; INPRO, card Elite (vendor Zentra) | ❌ (r/chileIT + comparador INPRO) | ✅⚠️ Ergohuman vs INPRO (infonegocios: INPRO trae silla premium ~3M) | — |
+| 9 | ¿Cuánto cuesta una buena silla? | ❌ genéricas | ✅ Zentra presente ($160k–950k) | ✅ Zentra + INPRO + Ergohuman + Flowin | ❌ (ML/Frávega, precios viejos "mayo-junio") | — |
+| 10 | ¿Silla para 8 horas? | ❌ genéricas | ❌ (INPRO Pro, Tokio, Baires4) | ❌ (INPRO, Ergohuman) | ❌ (autonomous + ergohuman) | — |
+| 11 | ¿Silla con presupuesto limitado? | ❌ genéricas (hasta BR/Shopee) | ❌ genéricas + Sodimac | ❌ (lider.cl, cnn, techradar) | ❌ genérico | — |
+| 12 | ¿Garantía de standing desks en AR? | ✅ Zentra + INPRO + FlexiSpot + Flowin | ❌ (INPRO, Höllsen, FlexiSpot, Flowin) | ✅ Zentra + INPRO + Ergohuman | ❌ (cita Ley 24.240 + upliftdesk.com) | — |
+
+**Score Zentra (limpio): ChatGPT 3/12 · Gemini 2/12 · Perplexity 4/12 · Claude 1/12 (2 ⚠️) · Grok 0/1 → 10/49 corridas completas.**
+**Score INPRO: presente en ~10/12 en al menos una plataforma. Es el competidor con más menciones cruzadas.**
+
+## Hallazgos v2 (los que cambian decisiones)
+
+1. **Cada IA cita por un motor distinto — confirmado en 5 plataformas:** ChatGPT → product cards (shopping+marca); Gemini → feed de Google Shopping; Perplexity → páginas web indexadas (categoría/producto/Reddit); Claude → **precios rastreados** (Mercado Libre, mejorescompras, Fullh4rd) + fuentes académicas; Grok → conocimiento interno sin search visible. **Merchant Center y la tienda oficial de ML son palancas GEO de primera línea.**
+2. **Claude = motor de precios.** Cita precios del día de ML/Frávega con links de rastreadores (mejorescompras) y hasta advierte de descuentos falsos. En Q1 recomendó Gadnic/Naku/Evolabs/Cassé/CoolerMaster/FlexiSpot-import: **Zentra ausente del rango de precios citable** → las fichas con precio claro y specs alimentan ese canal.
+3. **La presencia en Mercado Libre ya nos hace visibles** (Claude Q2: "vendedores como Flowin, Neonix y Zentra"). Mantener y optimizar la tienda oficial ML es GEO barato.
+4. **Ergohuman tiene demanda de marca a nivel modelo**: Google suggest para "ergohuman" → *ultra, elite g2, ioo, elite 2, gen2, 2 fit*; para "silla ergohuman" → *io, elite 2, elite 2 negro c/cabecero, fit*. Zentra vende exactamente esos modelos → fichas optimizadas por modelo + comparativa interna capturan esa demanda ya existente.
+5. **Autocomplete clave (27/11/2026):** "escritorio elevable" → *eléctrico, manual, en L, argentina, hafele, con cajones, casero, reddit, gamer* · "escritorio regulable" → *en altura, eléctrico, gadnic, 140x70, evolabs* · "silla ergonomica" → *oficina, escritorio, pc, tokio, blanca, con apoya pies, dyvan* · "walking pad argentina" → suggest único (tendencia temprana).
+6. **Confirmación de huecos:** "dónde comprar" (Q2) 0/4 limpias; salud (Q4–Q6) cita fuentes genéricas ES/EE.UU. en todas las plataformas; presupuesto (Q11) sin ninguna guía AR actualizada.
+
+## Condiciones de captura (para repetir igual el mes que viene)
+
+- ChatGPT: cuenta logueada, chat temporal. Gemini: modo Automático, chat nuevo. Perplexity: logueado (Q1 y Q3 de la primera corrida fueron anónimas). Claude: ⚠️ usar cuenta limpia o incógnito. Grok: cuenta tonysuiprano (quota semanal — verificar cupo antes de la corrida). Copilot: requiere MS login (pendiente, alternativa: Bing "Modo IA" anónimo).
+- Detección por regex con lista fija de marcas; "Ver en Zentra" cuenta como mención; falsos positivos descartados a mano ("vari", sidebar de Grok).
+- Hora: tarde AR. Duración total: ~70 min con browse.
+
+## Próxima corrida
+
+**~27/12/2026** (mensual). Comparar: score por plataforma, defender Perplexity #1 y ChatGPT #2 en Q1, aparecer como vendor en Q2 (hoy 0/4), y primera cita de una nota propia en Q4–Q6. Completar Grok (quota 1/12) y Copilot (login).
+</pre>
+</details>
+
+</div></section>
+
+<footer><div class="wrap">
+  <div>
+    <b>Evidencia:</b> 49 corridas IA (27/11/2026, guardadas en <code>pipeline-geo/data/panel-ia/2026-11-27.md</code>) · autocomplete Google AR 27/11/2026 · radiografía anónima de INPRO (sitemap, feeds XML, 690 reseñas contadas, Ad Library ~78 anuncios activos, llms.txt, prensa) · investigación verificada 27/11/2026 · brief de Fiestas listo.
+  </div>
+  <div>Pisculichi Labs · Nacho & Leo · 27 nov 2026</div>
+</div></footer>
+
+</body>
+</html>
